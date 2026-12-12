@@ -37,6 +37,8 @@ Built under **Groove Labs // YkZ21**. One repository, two configured remotes:
 - `gitlab` (GitLab): https://gitlab.com/groovelabzzz/iVisual-Studio
 - `origin` (GitHub): https://github.com/ykz2111/iVisualStudio
 
+Taking over the project? Start with the [maintainer handoff](./HANDOFF.md).
+
 ---
 
 ## Interactive Playground & Brand Studio
