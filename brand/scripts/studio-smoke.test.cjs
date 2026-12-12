@@ -460,13 +460,20 @@ for (const width of [320, 390, 1280]) {
           expectedHeight: Number(document.querySelector("#height").value),
           overflow: document.documentElement.scrollWidth > window.innerWidth,
           previewWidth: document.querySelector("#preview").naturalWidth,
+          // Names what actually overflows, because this assertion can only fail
+          // in WebKit and the fix has to be targeted rather than guessed.
+          overflowing: [...document.querySelectorAll("body *")]
+            .map((element) => ({ element, box: element.getBoundingClientRect() }))
+            .filter(({ box }) => box.right > window.innerWidth + .5 || box.left < -.5)
+            .slice(0, 5)
+            .map(({ element, box }) => element.tagName.toLowerCase() + (element.id ? "#" + element.id : "") + (element.className && typeof element.className === "string" ? "." + element.className.trim().split(/\s+/).join(".") : "") + " right=" + Math.round(box.right) + " width=" + Math.round(box.width) + " scroll=" + element.scrollWidth),
         };
       });
       assert.equal(state.malformed, false, id + " is valid SVG");
       assert.equal(state.width, state.expectedWidth, id + " width");
       assert.equal(state.height, state.expectedHeight, id + " height");
       assert.ok(state.previewWidth > 0, id + " loads its preview");
-      assert.equal(state.overflow, false, id + " fits the viewport");
+      assert.equal(state.overflow, false, id + " fits the viewport: " + state.overflowing.join(" | "));
     }
     await selectGrooveFormat(page, "signature");
     assert.equal(await page.locator("#stage").evaluate((stage) => stage.classList.contains("light")), true);
