@@ -7,54 +7,54 @@
     <clipPath id="tileClip"><use href="#squirclePath"/></clipPath>
 
     <radialGradient id="chassisBg" gradientUnits="userSpaceOnUse" cx="512" cy="220" r="900">
-      <stop offset="0%"   stop-color="#132030"/>
+      <stop offset="0%"   stop-color="#131E2E"/>
       <stop offset="52%"  stop-color="#0A0F18"/>
-      <stop offset="100%" stop-color="#04060A"/>
+      <stop offset="100%" stop-color="#05080E"/>
     </radialGradient>
 
     <radialGradient id="ideAmbient" gradientUnits="userSpaceOnUse" cx="520" cy="512" r="410">
       <stop offset="0%"   stop-color="#007ACC" stop-opacity="0.24"/>
       <stop offset="48%"  stop-color="#14F1D9" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
     </radialGradient>
 
     <radialGradient id="gridFade" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="460">
-      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="1"/>
-      <stop offset="65%"  stop-color="#FFFFFF" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0%"   stop-color="#F4F9FD" stop-opacity="1"/>
+      <stop offset="65%"  stop-color="#F4F9FD" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F4F9FD" stop-opacity="0"/>
     </radialGradient>
     <mask id="gridMask"><rect width="1024" height="1024" fill="url(#gridFade)"/></mask>
 
     <pattern id="instrumentGrid" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M 64 0 H 0 V 64" fill="none" stroke="#7DD3FC" stroke-opacity="0.05" stroke-width="1"/>
+      <path d="M 64 0 H 0 V 64" fill="none" stroke="#38BDF8" stroke-opacity="0.05" stroke-width="1"/>
     </pattern>
 
     <linearGradient id="titaniumPhone" gradientUnits="userSpaceOnUse" x1="512" y1="128" x2="512" y2="896">
-      <stop offset="0%"   stop-color="#F7FBFE"/>
-      <stop offset="55%"  stop-color="#DCE7F2"/>
-      <stop offset="100%" stop-color="#B4C6D8"/>
+      <stop offset="0%"   stop-color="#F4F9FD"/>
+      <stop offset="55%"  stop-color="#F4F9FD"/>
+      <stop offset="100%" stop-color="#9BB0C5"/>
     </linearGradient>
 
     <linearGradient id="vscodeAzure" gradientUnits="userSpaceOnUse" x1="340" y1="320" x2="720" y2="690">
       <stop offset="0%"   stop-color="#38BDF8"/>
       <stop offset="52%"  stop-color="#007ACC"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#007ACC"/>
     </linearGradient>
 
     <linearGradient id="vscodeCyanBlade" gradientUnits="userSpaceOnUse" x1="340" y1="660" x2="720" y2="330">
-      <stop offset="0%"   stop-color="#64FAE7"/>
+      <stop offset="0%"   stop-color="#14F1D9"/>
       <stop offset="50%"  stop-color="#14F1D9"/>
-      <stop offset="100%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
 
     <linearGradient id="bezelRim" gradientUnits="userSpaceOnUse" x1="512" y1="0" x2="512" y2="1024">
-      <stop offset="0%"   stop-color="#E2F2FA" stop-opacity="0.24"/>
+      <stop offset="0%"   stop-color="#F4F9FD" stop-opacity="0.24"/>
       <stop offset="50%"  stop-color="#38BDF8" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#14F1D9" stop-opacity="0.22"/>
     </linearGradient>
 
     <filter id="glyphShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <feDropShadow dx="0" dy="14" stdDeviation="15" flood-color="#020408" flood-opacity="0.68"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="15" flood-color="#000000" flood-opacity="0.68"/>
     </filter>
     <filter id="ribbonGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
       <feGaussianBlur stdDeviation="22"/>
@@ -86,10 +86,10 @@
       </g>
 
       <!-- Inner OLED Screen Well -->
-      <rect x="284" y="172" width="456" height="680" rx="56" fill="#060A10"/>
+      <rect x="284" y="172" width="456" height="680" rx="56" fill="#05080E"/>
 
       <!-- Dynamic Island Live Codespace Tunnel Pill -->
-      <rect x="424" y="212" width="176" height="36" rx="18" fill="#111A27" stroke="#14F1D9" stroke-opacity="0.55" stroke-width="2"/>
+      <rect x="424" y="212" width="176" height="36" rx="18" fill="#111926" stroke="#14F1D9" stroke-opacity="0.55" stroke-width="2"/>
       <circle cx="452" cy="230" r="7" fill="#34D399"/>
       <circle cx="476" cy="230" r="7" fill="#14F1D9"/>
       <rect x="498" y="225" width="78" height="10" rx="5" fill="#38BDF8" fill-opacity="0.75"/>
@@ -123,19 +123,19 @@
       </g>
 
       <!-- Thumb-Zone Coding Key Pill Bar + iOS Home Indicator -->
-      <g fill="#162234" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5">
+      <g fill="#131E2E" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5">
         <rect x="332" y="742" width="76" height="36" rx="8"/>
         <rect x="422" y="742" width="76" height="36" rx="8"/>
         <rect x="512" y="742" width="76" height="36" rx="8"/>
-        <rect x="602" y="742" width="88" height="36" rx="8" fill="#0B262A" stroke="#14F1D9" stroke-opacity="0.65"/>
+        <rect x="602" y="742" width="88" height="36" rx="8" fill="#111926" stroke="#14F1D9" stroke-opacity="0.65"/>
       </g>
       <text x="370" y="765" text-anchor="middle" fill="#9BB0C5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">TAB</text>
-      <text x="460" y="765" text-anchor="middle" fill="#64FAE7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">{ }</text>
+      <text x="460" y="765" text-anchor="middle" fill="#14F1D9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">{ }</text>
       <text x="550" y="765" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">⌘P</text>
-      <text x="646" y="765" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">RUN ▶</text>
+      <text x="646" y="765" text-anchor="middle" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">RUN ▶</text>
 
       <!-- iOS Home Indicator Bar -->
-      <rect x="432" y="806" width="160" height="10" rx="5" fill="#F7FBFE" fill-opacity="0.65"/>
+      <rect x="432" y="806" width="160" height="10" rx="5" fill="#F4F9FD" fill-opacity="0.65"/>
     </g>
 
     <path id="chassisRim" d="M 320 3 H 704 C 834 3, 906 15, 957.5 66.5 C 1009 118, 1021 190, 1021 320 V 704 C 1021 834, 1009 906, 957.5 957.5 C 906 1009, 834 1021, 704 1021 H 320 C 190 1021, 118 1009, 66.5 957.5 C 15 906, 3 834, 3 704 V 320 C 3 190, 15 118, 66.5 66.5 C 118 15, 190 3, 320 3 Z" fill="none" stroke="url(#bezelRim)" stroke-width="3"/>

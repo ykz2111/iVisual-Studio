@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" role="img" aria-label="Git mode">
+  <title>Git mode</title>
+  <g fill="none" stroke="#F4F9FD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><path d="M7 8 V16"/><path d="M17 8 C17 12 11 10 7 14"/></g>
+</svg>
