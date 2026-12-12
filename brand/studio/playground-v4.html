@@ -1330,11 +1330,10 @@
       $("brief-text").textContent = brief();
       const scale = state.scale;
       const oversized = c.w * c.h * scale * scale > 16000000 || c.w * scale > 8192 || c.h * scale > 8192;
-      /* Never leave a click with no answer: the button stays live and the
-         export explains itself when the size is past the 32 MP cap. */
+      /* Keep the button live so an oversized export can explain the limit. */
       if (!exporting) $("download-png").disabled = false;
       $("png-scale").value = String(scale);
-      $("png-scale").title = oversized ? "This size is over 32 million pixels" : "";
+      $("png-scale").title = oversized ? "PNG limit: 16 million pixels and 8192 px per side" : "";
       $("stats").innerHTML =
         "<div><dt>Output</dt><dd>" + c.w + "×" + c.h + "</dd></div>" +
         "<div><dt>Ratio</dt><dd>" + (c.w / c.h).toFixed(2) + ":1</dd></div>" +

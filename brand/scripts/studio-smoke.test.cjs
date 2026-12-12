@@ -574,7 +574,30 @@ test("Groove Labs exports matching SVG, transparent PNG, and repeatable sigils",
   assert.match(await page.locator("#png-dimensions").textContent(), /lower scale/);
 });
 
+test("Playground v4 keeps a ground photo on transparent PNG exports", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  t.after(() => page.close());
+  await page.goto(studioURL.replace("ide-mobile-studio.html", "brand/studio/playground-v4.html"));
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 2;
+    canvas.getContext("2d").fillRect(0, 0, 2, 2);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator("#photo-file").setInputFiles({
+    name: "photo.png", mimeType: "image/png", buffer: Buffer.from(image, "base64")
+  });
+  await page.waitForFunction(() => document.querySelector("#status").textContent.includes("Photo added"));
+  await page.locator('[data-bind="it.transparent"]').check();
+  await page.locator('[data-bind="it.photoPlacement"]').selectOption("ground");
+  await page.locator("#png-scale").selectOption("2");
+  assert.match(await page.locator("#svg-source").inputValue(), /<image href="data:image\//);
 
+  const [svg] = await Promise.all([page.waitForEvent("download"), page.locator("#download-svg").click()]);
+  const [png] = await Promise.all([page.waitForEvent("download"), page.locator("#download-png").click()]);
+  assert.equal(png.suggestedFilename(), svg.suggestedFilename().replace(/\.svg$/, "-2x.png"));
+  assert.equal((await readFile(await png.path())).subarray(1, 4).toString(), "PNG");
+});
 
 for (const width of [320, 390, 1280]) {
   test("Playground v5 renders, edits, undoes and exports at " + width + "px", async (t) => {
