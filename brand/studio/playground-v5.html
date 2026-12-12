@@ -840,9 +840,6 @@
         pngBtn.disabled = pngBusy || oversized;
         dimsEl.textContent = oversized
           ? `${v.width} × ${v.height} px · PNG ${pw} × ${ph} px exceeds the 16 million pixel or 8192 px side limit`
-        pngBtn.disabled = pngBusy || pw * ph > MAX_PIXELS || pw > 8192 || ph > 8192;
-        dimsEl.textContent = pngBtn.disabled
-          ? `${v.width} × ${v.height} px · PNG ${pw} × ${ph} px is over the 16 million pixel limit`
           : `${v.width} × ${v.height} px · PNG ${pw} × ${ph} px`;
         $("#stage-title").textContent = a.name;
         $("#stage-sub").textContent = `${GROUP_LABELS[a.group]} · ${a.kind === "icon" ? "icon" : "card"} · ${GLYPH_NAMES[v.glyph]}`;
