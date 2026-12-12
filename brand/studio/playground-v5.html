@@ -836,6 +836,10 @@
         const scale = Number(scaleEl.value);
         const pw = v.width * scale;
         const ph = v.height * scale;
+        const oversized = pw * ph > MAX_PIXELS || pw > 8192 || ph > 8192;
+        pngBtn.disabled = pngBusy || oversized;
+        dimsEl.textContent = oversized
+          ? `${v.width} × ${v.height} px · PNG ${pw} × ${ph} px exceeds the 16 million pixel or 8192 px side limit`
         pngBtn.disabled = pngBusy || pw * ph > MAX_PIXELS || pw > 8192 || ph > 8192;
         dimsEl.textContent = pngBtn.disabled
           ? `${v.width} × ${v.height} px · PNG ${pw} × ${ph} px is over the 16 million pixel limit`
