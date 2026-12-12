@@ -171,6 +171,12 @@ struct SettingsScreen: View {
                 }
                 .listRowBackground(IDETheme.chassis)
 
+                Link(destination: URL(string: "https://ykz2111.github.io/iVisualStudio/privacy.html")!) {
+                    Label("Privacy policy", systemImage: "hand.raised")
+                        .frame(minHeight: IDETheme.minimumHitTarget)
+                }
+                .listRowBackground(IDETheme.chassis)
+
                 NavigationLink {
                     NextStepsView()
                 } label: {
