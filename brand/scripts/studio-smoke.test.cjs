@@ -124,6 +124,18 @@ test("Asset Workbench covers all five sections and applies changes", async (t) =
   assert.equal(await page.locator(".aw-backdrop").count(), 1);
   assert.equal(await page.locator("#awLibList .aw-lib-item").count(), 47);
   assert.equal(await page.locator("#awCanvas img").count(), 1);
+  const kit = await page.evaluate(() => ({
+    count: AssetWorkbenchEngine.ASSETS.filter((asset) => asset.collection === "brand").length,
+    look: AssetWorkbenchEngine.LOOKS.iVisualStudio,
+    fonts: Object.keys(AssetWorkbenchEngine.FONTS),
+  }));
+  assert.equal(kit.count, 13, "the iVisualStudio collection is complete");
+  assert.equal(kit.look.accent, "#38bdf8", "the default look stays on the canonical accent");
+  assert.equal(kit.look.glow, false, "the default look has no glow");
+  assert.ok(!kit.fonts.includes("serif"), "the product workbench does not offer serif");
+  await page.locator('#awFilters [data-filter="brand"]').click();
+  assert.equal(await page.locator("#awLibList .aw-lib-item").count(), 13);
+  await page.locator('#awFilters [data-filter="all"]').click();
 
   for (const tab of ["imagine", "tweak", "customise", "edit", "prompt"]) {
     await page.locator(`.aw-tabs [role="tab"][data-tab="${tab}"]`).click();
@@ -259,10 +271,21 @@ test("Asset Workbench fits phone viewports", async (t) => {
       viewportWidth: document.documentElement.clientWidth,
       shell: document.querySelector(".aw-shell").getBoundingClientRect().width,
       stage: document.querySelector(".aw-stage-col").getBoundingClientRect().height,
+      workflow: document.querySelector(".aw-workflow").getBoundingClientRect().height,
+      libraryVisible: getComputedStyle(document.querySelector(".aw-library")).visibility,
+      compactActionHeight: Math.min(...Array.from(document.querySelectorAll(".aw-stage-actions .aw-btn"), (button) => button.getBoundingClientRect().height)),
     }));
     assert.equal(layout.documentWidth, layout.viewportWidth, "the workbench stays within a " + width + "px viewport");
     assert.ok(layout.shell <= layout.viewportWidth + 1, "the shell fits the viewport at " + width + "px");
     assert.ok(layout.stage > 200, "the stage keeps usable height at " + width + "px");
+    assert.ok(layout.workflow > 360, "the workflow keeps a usable editing area at " + width + "px");
+    assert.equal(layout.libraryVisible, "hidden", "the asset library starts as a drawer on phones");
+    assert.ok(layout.compactActionHeight >= 44, "Workbench actions keep 44px touch targets");
+    await page.locator("#awLibraryToggle").click();
+    assert.equal(await page.locator(".aw-backdrop").getAttribute("class"), "aw-backdrop aw-library-open");
+    assert.equal(await page.locator("#awLibraryBack").isVisible(), true);
+    await page.locator("#awLibList .aw-lib-item").nth(1).click();
+    assert.doesNotMatch(await page.locator(".aw-backdrop").getAttribute("class"), /aw-library-open/);
     assert.deepEqual(failures, []);
   }
 });
@@ -434,6 +457,7 @@ async function selectGrooveFormat(page, id) {
   if (page.viewportSize().width > 1000) await page.locator(`[data-preset="${id}"]`).click();
   else await page.locator("#preset-select").selectOption(id);
   await page.locator("#preview").evaluate((image) => image.decode());
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 for (const width of [320, 390, 1280]) {
@@ -557,6 +581,30 @@ test("Groove Labs exports matching SVG, transparent PNG, and repeatable sigils",
   assert.match(await page.locator("#png-dimensions").textContent(), /lower scale/);
 });
 
+test("Playground v4 keeps a ground photo on transparent PNG exports", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  t.after(() => page.close());
+  await page.goto(studioURL.replace("ide-mobile-studio.html", "brand/studio/playground-v4.html"));
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 2;
+    canvas.getContext("2d").fillRect(0, 0, 2, 2);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator("#photo-file").setInputFiles({
+    name: "photo.png", mimeType: "image/png", buffer: Buffer.from(image, "base64")
+  });
+  await page.waitForFunction(() => document.querySelector("#status").textContent.includes("Photo added"));
+  await page.locator('[data-bind="it.transparent"]').check();
+  await page.locator('[data-bind="it.photoPlacement"]').selectOption("ground");
+  await page.locator("#png-scale").selectOption("2");
+  assert.match(await page.locator("#svg-source").inputValue(), /<image href="data:image\//);
+
+  const [svg] = await Promise.all([page.waitForEvent("download"), page.locator("#download-svg").click()]);
+  const [png] = await Promise.all([page.waitForEvent("download"), page.locator("#download-png").click()]);
+  assert.equal(png.suggestedFilename(), svg.suggestedFilename().replace(/\.svg$/, "-2x.png"));
+  assert.equal((await readFile(await png.path())).subarray(1, 4).toString(), "PNG");
+});
 
 
 for (const width of [320, 390, 1280]) {
@@ -572,6 +620,13 @@ for (const width of [320, 390, 1280]) {
     await page.goto(studioURL.replace("ide-mobile-studio.html", "brand/studio/playground-v5.html"));
     assert.ok(await page.locator("#catalog .catalog-item").count() >= 20, "the library lists every asset");
     await page.waitForFunction(() => document.querySelector("#preview").naturalWidth > 0);
+    const mobileLayout = await page.evaluate(() => ({
+      stageTop: document.querySelector(".stage-col").getBoundingClientRect().top,
+      libraryTop: document.querySelector(".rail").getBoundingClientRect().top,
+      filterHeight: document.querySelector(".filter").getBoundingClientRect().height,
+    }));
+    if (width <= 820) assert.ok(mobileLayout.stageTop < mobileLayout.libraryTop, "the live stage precedes the asset library on phones");
+    assert.ok(mobileLayout.filterHeight >= 44, "library filters keep 44px touch targets");
 
     await page.locator("#catalog .catalog-item[data-id=monogram]").click();
     assert.equal(await page.locator("#catalog [aria-pressed=true]").count(), 1);
