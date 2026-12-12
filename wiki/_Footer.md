@@ -1,0 +1,1 @@
+iVisualStudio — Groove Labs // YkZ21. Docs in the repository: [README](https://github.com/ykz2111/iVisualStudio) · [iOS build plan](https://github.com/ykz2111/iVisualStudio/blob/main/docs/IOS-PORT-PLAN.md) · [Design plan](https://github.com/ykz2111/iVisualStudio/blob/main/docs/DESIGN-PLAN.md). Not affiliated with Microsoft, GitHub, GitLab or JetBrains.
