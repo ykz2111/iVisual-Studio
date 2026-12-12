@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="874" viewBox="0 0 402 874" role="img" aria-label="S15 Onboarding">
+  <title>S15 Onboarding</title>
+  <desc>Onboarding screen with mark, value bullets, and primary action in thumb arc.</desc>
+  <defs><clipPath id="screen"><rect x="0" y="0" width="402" height="874" rx="44"/></clipPath></defs>
+  <g clip-path="url(#screen)">
+    <rect width="402" height="874" fill="#05080E"/>
+    <g aria-label="Dynamic Island"><rect x="131" y="14" width="140" height="36" rx="18" fill="#000000"/><circle cx="151" cy="32" r="4" fill=""/><text x="163" y="36" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="10" font-weight="500" fill="#9BB0C5">welcome</text></g>
+<rect x="153" y="129" width="96" height="96" rx="28" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.18"/>
+<text x="191" y="187" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="28" font-weight="600" fill="#38BDF8">i</text>
+<text x="209" y="191" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="20" font-weight="500" fill="#F4F9FD">⟨⟩</text>
+<text x="201" y="269" text-anchor="middle" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="34" font-weight="700" fill="#F4F9FD">iVisualStudio</text>
+<text x="201" y="301" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13" font-weight="400" fill="#9BB0C5">Pocket code. Real remotes.</text>
+<circle cx="48" cy="345" r="2" fill="#38BDF8"/>
+<text x="62" y="349" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="17" font-weight="400" fill="#9BB0C5">Connect Codespaces, SSH, or OpenVSCode</text>
+<circle cx="48" cy="379" r="2" fill="#38BDF8"/>
+<text x="62" y="383" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="17" font-weight="400" fill="#9BB0C5">Edit with the thumb-bar key row</text>
+<circle cx="48" cy="413" r="2" fill="#38BDF8"/>
+<text x="62" y="417" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="17" font-weight="400" fill="#9BB0C5">Run, commit, push — one hand</text>
+<rect x="24" y="692" width="354" height="48" rx="12" fill="#34D399" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.45"/>
+<text x="201" y="722" text-anchor="middle" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="17" font-weight="600" fill="#34D399">Connect a host</text>
+<text x="201" y="758" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">Skip</text>
+    <rect x="134" y="860" width="134" height="5" rx="2.5" fill="#F4F9FD" fill-opacity="0.28"/>
+  </g>
+  <rect x="0.5" y="0.5" width="401" height="873" rx="43.5" fill="none" stroke="#9BB0C5" stroke-opacity="0.18"/>
+</svg>

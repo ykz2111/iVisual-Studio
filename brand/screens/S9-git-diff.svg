@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="874" viewBox="0 0 402 874" role="img" aria-label="S9 Git Diff">
+  <title>S9 Git Diff</title>
+  <desc>Git screen with changed files, unified diff, and commit action.</desc>
+  <defs><clipPath id="screen"><rect x="0" y="0" width="402" height="874" rx="44"/></clipPath></defs>
+  <g clip-path="url(#screen)">
+    <rect width="402" height="874" fill="#05080E"/>
+    <g aria-label="Dynamic Island"><rect x="131" y="14" width="140" height="36" rx="18" fill="#000000"/><circle cx="151" cy="32" r="4" fill="#14F1D9"/><text x="163" y="36" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="10" font-weight="500" fill="#9BB0C5">codespace · demo</text></g>
+<text x="16" y="91" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="28" font-weight="700" fill="#F4F9FD">Git</text>
+<text x="16" y="111" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">main · 2 changes</text>
+<rect x="12" y="129" width="378" height="92" rx="12" fill="#111926"/>
+<text x="28" y="145" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#FBBF24">M</text>
+<text x="48" y="145" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#F4F9FD">ios/iDE/Editor/RunestoneView.swift</text>
+<text x="28" y="173" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#34D399">A</text>
+<text x="48" y="173" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#F4F9FD">brand/screens/S1-workspaces.svg</text>
+<text x="16" y="237" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9BB0C5">DIFF · RunestoneView.swift</text>
+<rect x="12" y="249" width="378" height="170" rx="12" fill="#000000" stroke="#9BB0C5" stroke-opacity="0.10"/>
+<text x="24" y="273" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#9BB0C5"> </text>
+<text x="40" y="273" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  let view = EditorView()</text>
+<rect x="13" y="283" width="376" height="22" fill="#FC6D26" fill-opacity="0.08"/>
+<rect x="13" y="283" width="2" height="22" fill="#FC6D26"/>
+<text x="24" y="297" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#FC6D26">-</text>
+<text x="40" y="297" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  view.theme = .default</text>
+<rect x="13" y="307" width="376" height="22" fill="#34D399" fill-opacity="0.08"/>
+<rect x="13" y="307" width="2" height="22" fill="#34D399"/>
+<text x="24" y="321" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#34D399">+</text>
+<text x="40" y="321" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  view.theme = .iDEObsidian</text>
+<text x="24" y="345" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#9BB0C5"> </text>
+<text x="40" y="345" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  return view</text>
+<rect x="12" y="439" width="378" height="48" rx="10" fill="#0A0F18" stroke="#9BB0C5" stroke-opacity="0.14"/>
+<text x="24" y="469" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#64748B">Commit message…</text>
+<rect x="12" y="499" width="378" height="48" rx="10" fill="#34D399" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.45"/>
+<text x="201" y="529" text-anchor="middle" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="17" font-weight="600" fill="#34D399">Commit &amp; Push</text>
+<g aria-label="Mode ring"><rect x="0" y="776" width="402" height="64" fill="#131E2E"/><text x="40.16666666666667" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">▤</text><text x="104.50000000000001" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">⟨⟩</text><text x="168.83333333333334" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">▷_</text><rect x="205.00000000000003" y="784" width="56.333333333333336" height="48" rx="8" fill="#38BDF8" fill-opacity="0.12"/><line x1="213.00000000000003" y1="784" x2="253.33333333333337" y2="784" stroke="#38BDF8" stroke-width="1"/><text x="233.16666666666669" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#38BDF8">⑂</text><text x="297.50000000000006" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">⋯</text><rect x="333.66666666666674" y="784" width="56.333333333333336" height="48" rx="8" fill="#34D399" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.35"/><text x="361.8333333333334" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#34D399">▶</text></g>
+    <rect x="134" y="860" width="134" height="5" rx="2.5" fill="#F4F9FD" fill-opacity="0.28"/>
+  </g>
+  <rect x="0.5" y="0.5" width="401" height="873" rx="43.5" fill="none" stroke="#9BB0C5" stroke-opacity="0.18"/>
+</svg>
