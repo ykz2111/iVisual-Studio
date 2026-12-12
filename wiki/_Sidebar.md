@@ -3,6 +3,7 @@
 **Product**
 
 - [Home](Home)
+- [Changelog](Changelog)
 - [Getting started](Getting-Started)
 - [Workspaces](Workspaces)
 - [Editor](Editor)

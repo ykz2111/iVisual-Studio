@@ -1,5 +1,7 @@
 # iVisualStudio wiki
 
+![Illustration of the iVisualStudio native editor and its thumb keyboard on an iPhone](assets/wiki-cover.jpg)
+
 A native iOS 18 workspace for code, Git and remote development — Visual Studio
 Code, GitHub Codespaces, OpenVSCode Server, JetBrains Gateway and SSH dev
 containers, re-engineered for one-handed touch on iPhone and iPad.
@@ -21,6 +23,7 @@ the page is the bug.
 | [Editor](Editor) | Where do the keys live, and how does typing work on a phone? |
 | [Design system](Design-System) | Which tokens, measurements, type and motion are allowed? |
 | [Build and release](Build-and-Release) | What does CI check, and what blocks a submission? |
+| [Changelog](Changelog) | What changed in the latest development snapshot? |
 | [Roadmap](Roadmap) | Which phase is finished, and what is the gate out of it? |
 | [Contributing](Contributing) | What are the house rules, and how is this wiki published? |
 

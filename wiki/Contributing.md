@@ -107,10 +107,10 @@ page. That is why the three structural files carry different names per host.
 | Footer | `_Footer.md` | `_footer.md` |
 | Every other page | `Getting-Started.md` | `Getting-Started.md` |
 
-The pages in `wiki/` use the GitHub names. GitLab needs the lowercase path
-`home`, so rename the three structural files in the GitLab wiki clone and
-leave page content untouched. Do not add a `title:` front matter block to any
-page: GitLab reads it and GitHub prints it as text.
+The pages in `wiki/` use the GitHub names. Copy the three structural files to
+their lowercase names for GitLab, and use `home` as the sidebar's home link.
+Keep all other page paths and image paths the same. Do not add a `title:` front
+matter block: GitLab reads it and GitHub prints it as text.
 
 ### Publish to GitHub
 
@@ -133,12 +133,18 @@ git push
 
 ```sh
 git clone https://gitlab.com/groove-labs-group/iVisual-Studio.wiki.git
-cp -R wiki/. iVisual-Studio.wiki/
 cd iVisual-Studio.wiki
-git mv Home.md home.md
-git mv _Sidebar.md _sidebar.md
-git mv _Footer.md _footer.md
-git commit -am "Wiki: product, architecture and design pages"
+for page in ../wiki/*.md; do
+  case "${page##*/}" in
+    Home.md) cp "$page" home.md ;;
+    _Sidebar.md) sed 's/\[Home\](Home)/[Home](home)/' "$page" > _sidebar.md ;;
+    _Footer.md) cp "$page" _footer.md ;;
+    *) cp "$page" . ;;
+  esac
+done
+cp -R ../wiki/assets .
+git add -A
+git commit -m "docs(wiki): update pages and artwork"
 git push
 ```
 
@@ -153,15 +159,14 @@ the wrong repository.
 1. Clone the wiki repository into this project, beside the main checkout.
 2. Copy the pages from `wiki/` into the clone.
 3. Commit, then push with the app's GitHub sign-in.
-4. GitLab is separate: native GitLab sign-in is gated off for this beta, so
-   push the GitLab wiki from a computer, or add the GitLab token to Working
-   Copy on the iPad and push there (`docs/MOBILE-WORKFLOW.md`).
+4. For GitLab, use a Git client signed in to GitLab with write access to the
+   wiki (`docs/MOBILE-WORKFLOW.md`).
 
 ### After every publish
 
 - [ ] The landing page opens on both hosts, with the sidebar and the footer.
-- [ ] One Mermaid diagram renders, and one box-drawn wireframe keeps its
-      alignment.
+- [ ] The Home and [Changelog](Changelog) covers load on both hosts.
+- [ ] A Mermaid diagram renders and a box-drawn wireframe stays aligned.
 - [ ] Every page in the sidebar exists, and no link points at a missing page.
 - [ ] GitHub's front page is `Home`; GitLab's is `home`.
 
@@ -169,21 +174,20 @@ the wrong repository.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Clone asks for credentials, or answers 404 | The wiki has no page yet | Create the landing page in the web UI first |
-| GitLab answers "404: Page not found" at the wiki root | The front page is `Home.md`, not `home.md` | `git mv Home.md home.md` in the GitLab clone |
+| Clone asks for credentials, or answers 404 | Missing access or an empty wiki | Check sign-in and create the first page if needed |
+| GitLab answers "404: Page not found" at the wiki root | The front page is `Home.md`, not `home.md` | Copy the landing page as `home.md` |
 | Sidebar or footer missing | The file-name case belongs to the other host | `_Sidebar.md` and `_Footer.md` on GitHub, lowercase on GitLab |
 | A diagram appears as a code block | The fence lost its `mermaid` info string | Restore the fence's language |
-| An image is missing on GitHub | GitHub wikis render PNG, JPEG and GIF only | Keep to Mermaid and box drawing |
-| A push is rejected as non-fast-forward | The web UI changed the wiki since the clone | `git pull --rebase` in the wiki clone, then push |
+| A cover is missing | Its asset was not copied or the path does not match | Commit the image under `assets/` with the page; check case and extension |
+| A push is rejected as non-fast-forward | The web UI changed the wiki since the clone | Fetch and merge the remote changes in the wiki clone, then push without force |
 | A page is missing after a publish | It was created in the web UI, not in `wiki/` | Add it to `wiki/`, then publish again |
 
 ### What is compatible by construction
 
-- **Links** are relative and extension-less — `[Editor](Editor)` — which both
-  hosts resolve inside their own wiki.
-- **Graphics** are Mermaid fenced blocks, which both hosts render, plus box-drawn
-  wireframes in fenced text blocks, which both hosts render identically.
-  GitHub wikis display only PNG, JPEG and GIF from the wiki repository, so no
-  page depends on a vector file that would break on one host.
-- **No raw HTML, no wiki-link syntax, no footnotes, no definition lists, no
-  table of contents macro.** Tables, lists, headings, fenced code and links only.
+- **Page links** use relative slugs, for example `[Editor](Editor)`.
+- **Artwork** uses relative PNG or JPEG files under `wiki/assets/` with descriptive
+  alt text. Copy `assets/` into each wiki clone with the pages. Diagrams use
+  Mermaid fences and wireframes use fenced text.
+- **Changelog:** Update the root `CHANGELOG.md` and sync the reader-facing
+  highlights in `wiki/Changelog.md` before republishing both wikis.
+- **No raw HTML, wiki-link syntax, footnotes, definition lists, or table of contents macro.**
