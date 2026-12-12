@@ -132,6 +132,6 @@ JetBrains).
 
 ## 7. Decisions only the owner can make
 
-1. Is Ov23litUTLB4dT0LQiBE an OAuth App the project controls? If yes, keep it and say so in the field copy. If not, ship the field empty.
-2. Does lpBOT ship in the first release? A consent sheet costs a day, and removing the feature from the build costs nothing and removes a 5.1.2(i) question.
+1. Resolved: Ov23litUTLB4dT0LQiBE is a project-owned OAuth App, so it is one shared default (`GitHubApp.oauthClientID`) and the field copy names it.
+2. Resolved: lpBOT does not ship in this release, so no consent sheet is needed and no selection leaves the device.
 3. Is a Codespace without an SSH twin an accepted limit, or does it need a documented workaround before a reviewer meets it?

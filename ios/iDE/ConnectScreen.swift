@@ -31,7 +31,7 @@ struct ConnectScreen: View {
     @State private var cloning = false
 
     // Codespaces access is separate from the GitHub REST Git token.
-    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = "Ov23litUTLB4dT0LQiBE"
+    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
     @State private var githubCode: CodespacesClient.DeviceCode?
     @State private var githubSignInTask: Task<Void, Never>?
     @State private var codespacesSignedIn = false
@@ -188,7 +188,7 @@ struct ConnectScreen: View {
                     .textInputAutocapitalization(.never)
                     .disabled(codespacesTask != nil)
                     .listRowBackground(IDETheme.chassis)
-                Text("Use an OAuth App with device flow enabled. This ID also signs in to REST Git above.")
+                Text("Defaults to the iVisual-Studio OAuth App this project publishes. Replace it only with your own OAuth App that has device flow enabled. This ID also signs in to REST Git above.")
                     .font(.system(size: 13))
                     .foregroundStyle(IDETheme.secondary)
                     .listRowBackground(IDETheme.chassis)

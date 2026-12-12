@@ -38,7 +38,7 @@ in the repository.
 | Item | Placeholder | What to show |
 |---|---|---|
 | Codespaces OAuth App client ID | `<DEMO-CODESPACES-CLIENT-ID>` | Enter the public client ID of an OAuth App with device flow enabled. |
-| Demo Codespace | `<DEMO-CODESPACE-URL>` | Use GitHub device verification to list Codespaces, then open the demo in the Web IDE. Use the separate REST Git demo to edit, diff, commit and push in the native editor. |
+| Demo Codespace | `<DEMO-CODESPACE-URL>` | Use GitHub device verification to list Codespaces, mirror the demo workspace natively, then open the same Codespace in the Web IDE. Use the separate REST Git demo to edit, diff, commit and push in the native editor. |
 | Demo SSH host | `<DEMO-SSH-HOST>` | First-contact SHA-256 fingerprint verification, the mirrored file tree, then an explicit sync or commit. |
 | Demo GitHub token | `<DEMO-GITHUB-PAT>` | Fine-grained token with Contents read and write on the demo repo only. |
 

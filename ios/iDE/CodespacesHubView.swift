@@ -16,7 +16,7 @@ struct CodespacesHubView: View {
         var id: String { rawValue }
     }
 
-    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = "Ov23litUTLB4dT0LQiBE"
+    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
 
     @State private var isSignedIn = false
     @State private var login: String?
@@ -223,6 +223,10 @@ struct CodespacesHubView: View {
                     .frame(height: IDETheme.minimumHitTarget)
                     .background(IDETheme.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .foregroundStyle(IDETheme.primary)
+
+                Text("Defaults to this project's OAuth App, iVisual-Studio. Replace it only with your own OAuth App that has device flow enabled.")
+                    .font(.caption)
+                    .foregroundStyle(IDETheme.secondary)
 
                 if let deviceCode {
                     VStack(alignment: .leading, spacing: 4) {

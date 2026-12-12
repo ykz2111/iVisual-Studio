@@ -9,7 +9,7 @@ struct CodespaceWorkspaceView: View {
     let initialCodespace: CodespacesClient.Codespace
     let onOpenWebIDE: (String) -> Void
 
-    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = "Ov23litUTLB4dT0LQiBE"
+    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
 
     @State private var codespace: CodespacesClient.Codespace
     @State private var workspace: Workspace?

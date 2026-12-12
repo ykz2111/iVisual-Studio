@@ -7,7 +7,7 @@ struct ProviderHubView: View {
     var onOpenWorkspace: (Workspace) -> Void
     var onOpenWebIDE: (String) -> Void
 
-    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = "Ov23litUTLB4dT0LQiBE"
+    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
     @AppStorage("ide.gitlab.clientID") private var gitlabClientID = ""
 
     @State private var isSignedIn = false
