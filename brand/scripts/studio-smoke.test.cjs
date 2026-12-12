@@ -599,6 +599,7 @@ test("Playground v4 keeps a ground photo on transparent PNG exports", async (t) 
   assert.equal((await readFile(await png.path())).subarray(1, 4).toString(), "PNG");
 });
 
+
 for (const width of [320, 390, 1280]) {
   test("Playground v5 renders, edits, undoes and exports at " + width + "px", async (t) => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, acceptDownloads: true });
