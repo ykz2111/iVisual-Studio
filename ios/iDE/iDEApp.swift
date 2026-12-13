@@ -3,11 +3,11 @@ import SwiftUI
 @main
 struct iDEApp: App {
     @AppStorage("ide.onboarding.complete") private var onboardingComplete = false
-    @AppStorage("ide.appearance") private var appearance: IDEAppearance = .dark
-    @AppStorage("ide.theme") private var theme: IDEThemeName = .obsidian
+    @AppStorage("ide.appearance") private var appearance: IDEAppearance = .defaultValue
+    @AppStorage("ide.theme") private var theme: IDEThemeName = .defaultValue
 
     init() {
-        IDETheme.configureAppearance()
+        IDETheme.configureAppearance(for: IDESettings.theme)
     }
 
     var body: some Scene {
@@ -23,12 +23,11 @@ struct iDEApp: App {
                 }
             }
             .tint(IDETheme.azure)
-            .environment(\.ideTheme, IDEThemeTokens())
+            .environment(\.ideTheme, theme)
             .preferredColorScheme(appearance.colorScheme)
-            // Rebuilding on theme change keeps every surface — including the
-            // UIKit-backed editor and terminal, which colour themselves
-            // imperatively — on the selected palette.
-            .id(theme)
+            .onChange(of: theme) { _, selected in
+                IDETheme.configureAppearance(for: selected)
+            }
         }
     }
 }
