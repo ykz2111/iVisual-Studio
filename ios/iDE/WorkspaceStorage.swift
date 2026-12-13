@@ -117,10 +117,47 @@ enum WorkspaceStorage {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Git's object ID, not a security check. Comparing locally also works for signed-out clones.
+    static func gitBlobID(_ text: String) -> String {
+        var hash = Insecure.SHA1()
+        hash.update(data: Data("blob \(text.utf8.count)\0".utf8))
+        hash.update(data: Data(text.utf8))
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
     /// SHA-256 of the text, so a mirror can tell "unchanged" from "edited"
     /// without keeping a second copy of every file.
     static func digest(_ text: String) -> String {
         SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+enum CredentialErasure {
+    /// Each store is independent. A damaged library must neither be overwritten
+    /// with an empty one nor keep credentials and live sessions on the device.
+    static func run(
+        clearSecrets: () async throws -> Void,
+        clearBrowser: () async -> Void,
+        disconnect: () async -> Void
+    ) async -> [String] {
+        var issues = [String]()
+        do {
+            var library = try WorkspaceLibrary.readStored()
+            if library.ssh.contains(where: { $0.fingerprint != nil }) {
+                library.clearLegacyHostTrust()
+                try library.persist()
+            }
+        } catch {
+            issues.append("Saved host trust: \(error.localizedDescription)")
+        }
+        do {
+            try await clearSecrets()
+        } catch {
+            issues.append("Keychain: \(error.localizedDescription)")
+        }
+        await disconnect()
+        await clearBrowser()
+        return issues
     }
 }
 
@@ -195,11 +232,17 @@ struct WorkspaceLibrary: Codable {
         for index in ssh.indices { ssh[index].fingerprint = nil }
     }
 
-    static func load() -> WorkspaceLibrary {
-        guard let data = try? Data(contentsOf: WorkspaceStorage.libraryFile),
-              var library = try? JSONDecoder().decode(WorkspaceLibrary.self, from: data) else {
+    static func readStored() throws -> WorkspaceLibrary {
+        do {
+            let data = try Data(contentsOf: WorkspaceStorage.libraryFile)
+            return try JSONDecoder().decode(WorkspaceLibrary.self, from: data)
+        } catch CocoaError.fileReadNoSuchFile {
             return WorkspaceLibrary()
         }
+    }
+
+    static func load() -> WorkspaceLibrary {
+        guard var library = try? readStored() else { return WorkspaceLibrary() }
         if library.migrateLegacyFingerprints(
             read: KeychainStore.read,
             save: { try? KeychainStore.save($1, for: $0) }
@@ -318,12 +361,8 @@ struct WorkspaceLibrary: Codable {
         )
     }
 
-    mutating func storeSSH(id: String, name: String, binding: SSHBinding, fingerprint: String?) {
-        if let fingerprint {
-            try? KeychainStore.save(fingerprint, for: KeychainStore.sshFingerprintAccount(for: id))
-        } else {
-            KeychainStore.remove(KeychainStore.sshFingerprintAccount(for: id))
-        }
+    mutating func storeSSH(id: String, name: String, binding: SSHBinding, fingerprint: String) throws {
+        try KeychainStore.save(fingerprint, for: KeychainStore.sshFingerprintAccount(for: id))
         ssh.removeAll { $0.id == id }
         ssh.append(
             SSHEntry(

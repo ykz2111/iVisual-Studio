@@ -25,6 +25,16 @@ struct SSHBinding: Hashable, Codable {
     let remotePath: String
 
     var label: String { "\(username)@\(host)" }
+
+    struct Approval {
+        let target: SSHBinding
+        let fingerprint: String?
+        let allowSharedCredential: Bool
+
+        func fingerprint(for binding: SSHBinding) -> String? {
+            binding == target ? fingerprint : nil
+        }
+    }
 }
 
 struct Workspace: Identifiable, Hashable {
@@ -54,47 +64,66 @@ struct CodeFile: Identifiable, Hashable {
     var id: String { "\(workspace.id)/\(relativePath)" }
     var name: String { URL(fileURLWithPath: relativePath).lastPathComponent }
 
-    func readText() throws -> String {
-        if workspace.isSample {
-            if let edited = SessionState.editedFiles[id] {
-                return edited
-            }
-            guard let text = SampleWorkspace.files[relativePath] else {
-                throw WorkspaceReadError.fileNotFound
-            }
-            return text
+    private var fileURL: URL {
+        get throws {
+            if let root = workspace.rootURL { return root.appendingPathComponent(relativePath) }
+            guard SampleWorkspace.files[relativePath] != nil else { throw WorkspaceReadError.fileNotFound }
+            return WorkspaceStorage.workspaceDirectory(for: Workspace.sample.id).appendingPathComponent(relativePath)
         }
-
-        guard let rootURL = workspace.rootURL else {
-            throw WorkspaceReadError.fileNotFound
-        }
-        let fileURL = rootURL.appendingPathComponent(relativePath)
-        let data = try Data(contentsOf: fileURL, options: .mappedIfSafe)
-        guard let text = String(data: data, encoding: .utf8) else {
-            throw WorkspaceReadError.notUTF8
-        }
-        return text
     }
 
-    /// Persists an edit: imported folders write back to disk atomically;
-    /// the sample workspace records the edit in a session overlay that
-    /// `readText` reads back.
-    func writeText(_ text: String) throws {
-        if workspace.isSample {
-            SessionState.editedFiles[id] = text
-            return
+    func readText() throws -> String {
+        do {
+            let data = try Data(contentsOf: fileURL, options: .mappedIfSafe)
+            guard let text = String(data: data, encoding: .utf8) else { throw WorkspaceReadError.notUTF8 }
+            return text
+        } catch CocoaError.fileReadNoSuchFile where workspace.isSample {
+            // Only a missing overlay means “use the bundled original”. Never mask a failed read.
+            guard let original = SampleWorkspace.files[relativePath] else { throw WorkspaceReadError.fileNotFound }
+            return original
         }
-        guard let rootURL = workspace.rootURL else {
-            throw WorkspaceReadError.fileNotFound
-        }
-        let fileURL = rootURL.appendingPathComponent(relativePath)
-        try text.write(to: fileURL, atomically: true, encoding: .utf8)
+    }
+
+    func writeText(_ text: String, matching baseDigest: String) throws {
+        guard WorkspaceStorage.digest(try readText()) == baseDigest else { throw WorkspaceReadError.changed }
+        let destination = try fileURL
+        if workspace.isSample { try WorkspaceStorage.ensureDirectory(destination.deletingLastPathComponent()) }
+        try text.write(to: destination, atomically: true, encoding: .utf8)
+        removeDraft()
+    }
+
+    struct Draft: Codable {
+        let baseDigest: String
+        let text: String
+    }
+
+    private var draftURL: URL {
+        WorkspaceStorage.root
+            .appendingPathComponent("EditorDrafts", isDirectory: true)
+            .appendingPathComponent(WorkspaceStorage.digest(id) + ".json")
+    }
+
+    func readDraft() -> Draft? {
+        guard let data = try? Data(contentsOf: draftURL) else { return nil }
+        return try? JSONDecoder().decode(Draft.self, from: data)
+    }
+
+    func saveDraft(_ text: String, baseDigest: String) throws {
+        let url = draftURL
+        try WorkspaceStorage.ensureDirectory(url.deletingLastPathComponent())
+        let data = try JSONEncoder().encode(Draft(baseDigest: baseDigest, text: text))
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    func removeDraft() {
+        try? FileManager.default.removeItem(at: draftURL)
     }
 }
 
 enum WorkspaceReadError: LocalizedError {
     case fileNotFound
     case notUTF8
+    case changed
 
     var errorDescription: String? {
         switch self {
@@ -102,14 +131,10 @@ enum WorkspaceReadError: LocalizedError {
             return "This file could not be found in the workspace."
         case .notUTF8:
             return "This file is not UTF-8 text and cannot be previewed."
+        case .changed:
+            return "This file changed outside the editor. Copy your edits before discarding the draft to reload the current file."
         }
     }
-}
-
-/// Session-scoped overlay of edits made in the bundled sample workspace.
-/// The sample has no backing folder, so edits live in memory for the app run.
-enum SessionState {
-    static var editedFiles: [String: String] = [:]
 }
 
 struct CodespaceRoutePayload: Codable, Hashable {

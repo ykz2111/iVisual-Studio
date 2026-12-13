@@ -78,7 +78,9 @@ let package = Package(
         ),
         .executableTarget(
             name: "CodespaceViewTests",
-            dependencies: [],
+            dependencies: [
+                .product(name: "Crypto", package: "swift-crypto")
+            ],
             path: "Harness/CodespaceViewTests"
         )
     ]

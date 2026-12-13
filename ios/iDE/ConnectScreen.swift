@@ -10,15 +10,29 @@ struct ConnectScreen: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    @State private var cloneMode: CloneMode?
+    @State private var operation: Task<Void, Never>?
+
+    init(
+        onWorkspace: @escaping (Workspace) -> Void,
+        onOpenWebIDE: @escaping (String) -> Void,
+        onOpenCodespace: ((CodespacesClient.Codespace) -> Void)? = nil,
+        initialMode: CloneMode? = nil
+    ) {
+        self.onWorkspace = onWorkspace
+        self.onOpenWebIDE = onOpenWebIDE
+        self.onOpenCodespace = onOpenCodespace
+        _cloneMode = State(initialValue: initialMode)
+    }
+
     private struct SSHTrustPrompt {
-        let fingerprint: String
-        let changed: Bool
+        let approval: SSHBinding.Approval
+        let expected: String?
 
         var message: String {
-            if changed {
-                return "The server presented a different host key. Compare this fingerprint with the server operator before trusting it:\n\(fingerprint)"
-            }
-            return "This host key has not been verified before. Compare this fingerprint with the server operator before trusting it:\n\(fingerprint)"
+            let target = approval.target
+            let previous = expected.map { "The host key changed. Previous key:\n\($0)\n\n" } ?? ""
+            return "\(previous)\(target.host):\(target.port) presented:\n\(approval.fingerprint ?? "")\n\nVerify this fingerprint with the server operator before trusting it."
         }
     }
 
@@ -29,6 +43,7 @@ struct ConnectScreen: View {
     @State private var branch = ""
     @State private var githubError: String?
     @State private var cloning = false
+    @State private var loadingRepos = false
 
     // Codespaces access is separate from the GitHub REST Git token.
     @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
@@ -63,22 +78,41 @@ struct ConnectScreen: View {
     @State private var sshError: String?
     @State private var sshBusy = false
     @State private var sshTrustPrompt: SSHTrustPrompt?
-    @State private var sharedSSHHost: String?
-    @State private var allowSharedSSHCredential = false
+    @State private var sharedTarget: SSHBinding?
 
     var body: some View {
         Form {
-            githubSection
-            codespacesSection
-            webIDESection
-            openVSCodeSection
-            sshSection
-            visualStudioSection
-            advancedSection
+            if let mode = Binding($cloneMode) {
+                Picker("Connection", selection: mode) {
+                    ForEach(CloneMode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .disabled(githubSignInTask != nil)
+                .listRowBackground(IDETheme.canvas)
+                if cloneMode == .ssh { sshSection } else { githubSection }
+            } else {
+                githubSection
+                codespacesSection
+                webIDESection
+                openVSCodeSection
+                sshSection
+                visualStudioSection
+                advancedSection
+            }
         }
+        .disabled(operation != nil)
         .scrollContentBackground(.hidden)
         .background(IDETheme.canvas)
-        .navigationTitle("Connections")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let cloneMode {
+                Group {
+                    if cloneMode == .ssh { connectButton } else { cloneButton }
+                }
+                .padding(IDETheme.pageGutter)
+                .background(IDETheme.thumbBar)
+            }
+        }
+        .navigationTitle(cloneMode == nil ? "Connections" : "Clone or connect")
         .navigationBarTitleDisplayMode(.inline)
         .pocketNavigationChrome()
         .toolbar {
@@ -87,48 +121,49 @@ struct ConnectScreen: View {
                     .frame(minHeight: IDETheme.minimumHitTarget)
             }
         }
-        .task {
-            if OAuthSessionStore.hasCredential(for: .github) { await refreshAccount() }
-            if BetaScope.nativeGitLabEnabled, OAuthSessionStore.hasCredential(for: .gitlab) { await refreshGitLabAccount() }
-            if privateKey.isEmpty, let stored = KeychainStore.read(KeychainStore.sshKeyAccount) {
-                privateKey = stored
+        .task(id: cloneMode) {
+            githubError = nil
+            sshError = nil
+            if (cloneMode == nil || cloneMode == .github), GitHubClient.isSignedIn {
+                await refreshAccount()
+            }
+            if cloneMode == nil, BetaScope.nativeGitLabEnabled, OAuthSessionStore.hasCredential(for: .gitlab) {
+                await refreshGitLabAccount()
             }
         }
         .task {
+            guard cloneMode == nil else { return }
             codespacesSignedIn = OAuthSessionStore.hasCredential(for: .codespaces)
             if codespacesSignedIn { startCodespacesRequest() }
         }
         .onDisappear {
+            operation?.cancel()
             codespacesTask?.cancel()
             githubSignInTask?.cancel()
             gitlabTask?.cancel()
             OAuthWebSignIn.cancelCurrent()
         }
-        .alert("Verify SSH host key", isPresented: Binding(
+        .alert(sshTrustPrompt?.expected == nil ? "Verify SSH host key" : "SSH host key changed", isPresented: Binding(
             get: { sshTrustPrompt != nil },
             set: { if !$0 { sshTrustPrompt = nil } }
-        )) {
-            Button("Trust fingerprint") {
-                guard let prompt = sshTrustPrompt else { return }
-                sshTrustPrompt = nil
-                Task { await connectSSH(trustedFingerprint: prompt.fingerprint) }
+        ), presenting: sshTrustPrompt) { prompt in
+            Button(prompt.expected == nil ? "Trust fingerprint" : "Trust new fingerprint") {
+                startSSH(approval: prompt.approval)
             }
-            Button("Cancel", role: .cancel) { sshTrustPrompt = nil }
-        } message: {
-            Text(sshTrustPrompt?.message ?? "")
+            Button("Cancel", role: .cancel) {}
+        } message: { prompt in
+            Text(prompt.message)
         }
         .alert("Reuse SSH credential?", isPresented: Binding(
-            get: { sharedSSHHost != nil },
-            set: { if !$0 { sharedSSHHost = nil } }
-        )) {
+            get: { sharedTarget != nil },
+            set: { if !$0 { sharedTarget = nil } }
+        ), presenting: sharedTarget) { target in
             Button("Use shared credential") {
-                allowSharedSSHCredential = true
-                sharedSSHHost = nil
-                Task { await connectSSH() }
+                startSSH(approval: .init(target: target, fingerprint: nil, allowSharedCredential: true))
             }
-            Button("Cancel", role: .cancel) { sharedSSHHost = nil }
-        } message: {
-            Text("This credential belongs to a different trusted host. Confirm sharing it with \(sharedSSHHost ?? "this host").")
+            Button("Cancel", role: .cancel) {}
+        } message: { target in
+            Text("This credential was used on another host. Share it with \(target.host):\(target.port)?")
         }
     }
 
@@ -223,7 +258,7 @@ struct ConnectScreen: View {
         } header: {
             badge("BadgeCodespaces", label: "GitHub Codespaces")
         } footer: {
-            Text("Register the same OAuth App named \"iVisual-Studio\" with device flow enabled; this ID also signs in to REST Git. Opening a Codespace uses the browser session and may incur GitHub usage charges.")
+            Text("Codespaces uses a separate sign-in from GitHub repositories. Running a Codespace may incur GitHub usage charges. Container files and execution open in the Web IDE.")
                 .font(.system(size: 12))
                 .foregroundStyle(IDETheme.muted)
         }
@@ -466,7 +501,11 @@ struct ConnectScreen: View {
 
     private var githubSection: some View {
         Section {
-            if let account {
+            if cloneMode == .publicRepo {
+                Text("Clone public GitHub files without signing in. To pull or push, sign in with GitHub.")
+                    .foregroundStyle(IDETheme.secondary)
+                    .listRowBackground(IDETheme.chassis)
+            } else if let account {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(IDETheme.emerald)
@@ -480,8 +519,10 @@ struct ConnectScreen: View {
                             await OAuthSessionStore.shared.signOut(.github)
                             self.account = nil
                             repositories = []
+                            repository = ""
                         }
                     }
+                    .disabled(loadingRepos)
                     .font(.system(size: 13, design: .monospaced))
                     .foregroundStyle(IDETheme.coral)
                     .frame(minHeight: IDETheme.minimumHitTarget)
@@ -538,13 +579,21 @@ struct ConnectScreen: View {
                 }
             }
 
-            TextField("owner/repository", text: $repository)
-                .font(.system(size: 14, design: .monospaced))
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .listRowBackground(IDETheme.chassis)
+            HStack(spacing: IDETheme.minimumGap) {
+                TextField("owner/repository or GitHub URL", text: $repository)
+                    .font(.system(.body, design: .monospaced))
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                PasteButton(payloadType: String.self) { values in
+                    if let first = values.first { repository = first.trimmingCharacters(in: .whitespacesAndNewlines) }
+                }
+                .frame(minHeight: IDETheme.minimumHitTarget)
+            }
+            .listRowBackground(IDETheme.chassis)
 
-            if !repositories.isEmpty {
+            if cloneMode != .publicRepo, loadingRepos {
+                ProgressView("Loading repositories…")
+            } else if cloneMode != .publicRepo, !repositories.isEmpty {
                 Menu {
                     ForEach(repositories, id: \.self) { name in
                         Button(name) {
@@ -568,33 +617,41 @@ struct ConnectScreen: View {
                 .textInputAutocapitalization(.never)
                 .listRowBackground(IDETheme.chassis)
 
-            Button {
-                Task { await clone() }
-            } label: {
-                Text(cloning ? "Cloning…" : "Clone workspace")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: IDETheme.recommendedHitTarget)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 10)
-                            .strokeBorder(IDETheme.secondary.opacity(0.18), lineWidth: 1)
-                    }
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(IDETheme.secondary)
-            .disabled(account == nil || repository.isEmpty || cloning)
-            .listRowBackground(IDETheme.chassis)
+            if cloneMode == nil { cloneButton.listRowBackground(IDETheme.chassis) }
 
             if let githubError {
                 errorRow(githubError)
+                if cloneMode != .publicRepo, GitHubClient.isSignedIn, !loadingRepos {
+                    secondaryActionButton("Reload GitHub account") { Task { await refreshAccount() } }
+                }
             }
         } header: {
             header("GITHUB · REST GIT")
         } footer: {
-            Text("Register an OAuth App named \"iVisual-Studio\" with device flow enabled and enter its client ID above. Sign-in copies the code and opens GitHub's verification page in a browser sheet; REST Git requires repo access. Credentials are kept in the Keychain and refreshed when needed.")
-                .font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(IDETheme.muted)
+            Text(cloneMode == .publicRepo
+                 ? "GitHub limits unsigned requests. If you reach the limit, use GitHub mode."
+                 : "The default client ID belongs to iVisualStudio. Sign-in copies the code and opens GitHub for approval. Repository access is saved in Keychain.")
+                .font(.footnote)
+                .foregroundStyle(IDETheme.secondary)
         }
+    }
+
+    private var cloneButton: some View {
+        Button {
+            guard operation == nil else { return }
+            operation = Task {
+                defer { operation = nil }
+                await clone()
+            }
+        } label: {
+            Text(cloning ? "Opening…" : "Clone or open repository")
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: IDETheme.recommendedHitTarget)
+                .foregroundStyle(IDETheme.onAccent)
+                .background(IDETheme.azure, in: RoundedRectangle(cornerRadius: IDETheme.cardRadius))
+        }
+        .buttonStyle(.plain)
+        .disabled((cloneMode != .publicRepo && account == nil) || repository.isEmpty || operation != nil)
     }
 
     // MARK: SSH
@@ -638,7 +695,6 @@ struct ConnectScreen: View {
                     let generated = OpenSSHKey.generate()
                     privateKey = generated.privateKey
                     generatedPublicKey = generated.publicKey
-                    try? KeychainStore.save(generated.privateKey, for: KeychainStore.sshKeyAccount)
                 } label: {
                     Label("Generate an ed25519 key on device", systemImage: "key.horizontal")
                         .font(.system(size: 13, design: .monospaced))
@@ -672,7 +728,10 @@ struct ConnectScreen: View {
                     .listRowBackground(IDETheme.chassis)
                 }
 
-                TextEditor(text: $privateKey)
+                TextEditor(text: Binding(get: { privateKey }, set: {
+                    privateKey = $0
+                    generatedPublicKey = nil
+                }))
                     .font(.system(size: 11, design: .monospaced))
                     .frame(minHeight: 88)
                     .autocorrectionDisabled()
@@ -689,48 +748,36 @@ struct ConnectScreen: View {
                         }
                     }
                     .listRowBackground(IDETheme.chassis)
-                    .onChange(of: privateKey) { _, newValue in
-                        if !newValue.isEmpty {
-                            try? KeychainStore.save(newValue, for: KeychainStore.sshKeyAccount)
-                            KeychainStore.remove(KeychainStore.sshPasswordAccount)
-                        }
-                    }
+                    .accessibilityLabel("Unencrypted OpenSSH Ed25519 private key")
             } else {
                 SecureField("Password", text: $password)
-                    .font(.system(size: 14, design: .monospaced))
+                    .font(.system(.body, design: .monospaced))
                     .listRowBackground(IDETheme.chassis)
-                    .onChange(of: password) { _, newValue in
-                        if !newValue.isEmpty {
-                            try? KeychainStore.save(newValue, for: KeychainStore.sshPasswordAccount)
-                        }
-                    }
             }
 
-            Button {
-                allowSharedSSHCredential = false
-                Task { await connectSSH() }
-            } label: {
-                Text(sshBusy ? "Connecting…" : "Connect host")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: IDETheme.recommendedHitTarget)
-                    .background(canConnect ? IDETheme.emerald : IDETheme.elevated, in: RoundedRectangle(cornerRadius: 10))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(canConnect ? IDETheme.onAccent : IDETheme.muted)
-            .disabled(!canConnect || sshBusy)
-            .listRowBackground(IDETheme.chassis)
-
+            if cloneMode == nil { connectButton.listRowBackground(IDETheme.chassis) }
             if let sshError {
                 errorRow(sshError)
             }
         } header: {
             badge("BadgeSSHDevContainers", label: "SSH host, including dev containers")
         } footer: {
-            Text("Connect to an SSH host, including a dev container with SSH enabled. This does not start a container. Verify the host fingerprint out of band before trusting it.")
+            Text("Use a password or an unencrypted OpenSSH Ed25519 key. Verify the fingerprint with the server operator. Credentials are saved for this workspace only after connection.")
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(IDETheme.muted)
         }
+    }
+
+    private var connectButton: some View {
+        Button { startSSH() } label: {
+            Text(sshBusy ? "Connecting…" : "Connect host")
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: IDETheme.recommendedHitTarget)
+                .background(canConnect ? IDETheme.emerald : IDETheme.elevated, in: RoundedRectangle(cornerRadius: IDETheme.cardRadius))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(canConnect ? IDETheme.onAccent : IDETheme.secondary)
+        .disabled(!canConnect || operation != nil)
     }
 
     // MARK: Advanced
@@ -815,13 +862,21 @@ struct ConnectScreen: View {
     // MARK: Actions
 
     private func refreshAccount() async {
+        guard !loadingRepos else { return }
+        loadingRepos = true
+        githubError = nil
+        repositories = []
+        defer { loadingRepos = false }
         do {
             let token = try await OAuthSessionStore.shared.token(for: .github)
             let client = GitHubClient(token: token)
-            account = try await client.currentUser()
-            repositories = (try? await client.repositories()) ?? []
+            let login = try await client.currentUser()
+            try Task.checkCancellation()
+            account = login
+            repositories = try await client.repositories().map(\.fullName)
         } catch {
-            account = nil
+            guard !Task.isCancelled else { return }
+            if !GitHubClient.isSignedIn { account = nil }
             githubError = error.localizedDescription
         }
     }
@@ -900,8 +955,8 @@ struct ConnectScreen: View {
                 try Task.checkCancellation()
                 try await OAuthSessionStore.shared.save(credential, for: .github)
                 account = login
-                repositories = (try? await GitHubClient(token: credential.accessToken).repositories()) ?? []
                 Haptics.success()
+                repositories = try await GitHubClient(token: credential.accessToken).repositories().map(\.fullName)
             } catch {
                 guard !Task.isCancelled else { return }
                 githubError = error.localizedDescription
@@ -914,112 +969,67 @@ struct ConnectScreen: View {
         githubError = nil
         defer { cloning = false }
         do {
-            let parsed = try Self.parseRepository(repository)
-            let (binding, name) = try await WorkspaceSync.shared.cloneGitHub(
-                owner: parsed.owner,
-                repo: parsed.repo,
-                branch: branch.trimmingCharacters(in: .whitespaces)
+            let parsed = try GitHubClient.parseRepository(repository)
+            let workspace = try await WorkspaceSync.shared.cloneGitHub(
+                owner: parsed.owner, repo: parsed.repo,
+                branch: branch.trimmingCharacters(in: .whitespacesAndNewlines),
+                client: cloneMode == .publicRepo ? GitHubClient(token: nil) : nil
             )
-            let id = "github:\(binding.owner)/\(binding.repo)@\(binding.branch)"
-            var library = WorkspaceLibrary.load()
-            library.storeGithub(id: id, name: name, binding: binding)
-            library.save()
-
-            let workspace = Workspace(
-                id: id,
-                name: name,
-                rootURL: WorkspaceStorage.workspaceDirectory(for: id),
-                github: binding
-            )
-            onWorkspace(workspace)
+            try Task.checkCancellation()
             Haptics.success()
-            dismiss()
+            onWorkspace(workspace)
         } catch {
-            githubError = error.localizedDescription
+            if !Task.isCancelled { githubError = error.localizedDescription }
         }
     }
 
-    private func connectSSH(trustedFingerprint: String? = nil) async {
+    private func startSSH(approval: SSHBinding.Approval? = nil) {
+        guard operation == nil else { return }
+        let trimmed = CharacterSet.whitespacesAndNewlines
+        guard let number = Int(port.trimmingCharacters(in: trimmed)), (1...65535).contains(number) else {
+            sshError = "Enter a port between 1 and 65535."
+            return
+        }
+        let target = SSHBinding(
+            host: host.trimmingCharacters(in: trimmed), port: number,
+            username: username.trimmingCharacters(in: trimmed), remotePath: remotePath.trimmingCharacters(in: trimmed)
+        )
+        guard !target.host.isEmpty, !target.username.isEmpty, !target.remotePath.isEmpty else {
+            sshError = "Enter the host, user and remote path."
+            return
+        }
+        if useKey && OpenSSHKey.privateKey(from: privateKey) == nil {
+            sshError = SSHError.invalidPrivateKey.localizedDescription
+            return
+        }
+        let auth: SSHConnection.Auth = useKey ? .privateKey(privateKey) : .password(password)
         sshBusy = true
         sshError = nil
-        defer { sshBusy = false }
-        do {
-            let auth: SSHConnection.Auth = useKey ? .privateKey(privateKey) : .password(password)
-            let result = try await WorkspaceSync.shared.connectSSH(
-                host: host.trimmingCharacters(in: .whitespaces),
-                port: Int(port) ?? 22,
-                username: username.trimmingCharacters(in: .whitespaces),
-                remotePath: remotePath.trimmingCharacters(in: .whitespaces),
-                auth: auth,
-                trustedFingerprint: trustedFingerprint,
-                allowSharedCredential: allowSharedSSHCredential
-            )
-            let binding = SSHBinding(
-                host: host.trimmingCharacters(in: .whitespaces),
-                port: Int(port) ?? 22,
-                username: username.trimmingCharacters(in: .whitespaces),
-                remotePath: remotePath.trimmingCharacters(in: .whitespaces)
-            )
-            let id = "ssh:\(binding.username)@\(binding.host):\(binding.port)/\(binding.remotePath)"
-            switch auth {
-            case .privateKey(let key):
-                try? KeychainStore.save(key, for: KeychainStore.sshWorkspaceKeyAccount(for: id))
-                KeychainStore.remove(KeychainStore.sshWorkspacePasswordAccount(for: id))
-            case .password(let password):
-                try? KeychainStore.save(password, for: KeychainStore.sshWorkspacePasswordAccount(for: id))
-                KeychainStore.remove(KeychainStore.sshWorkspaceKeyAccount(for: id))
+        operation = Task {
+            defer { sshBusy = false; operation = nil }
+            do {
+                let workspace = try await WorkspaceSync.shared.connectSSH(target: target, auth: auth, approval: approval)
+                try Task.checkCancellation()
+                Haptics.success()
+                onWorkspace(workspace)
+            } catch {
+                guard !Task.isCancelled else { return }
+                let shared = approval?.target == target && approval?.allowSharedCredential == true
+                switch error {
+                case SSHError.untrustedHostKey(let observed):
+                    sshTrustPrompt = SSHTrustPrompt(
+                        approval: .init(target: target, fingerprint: observed, allowSharedCredential: shared), expected: nil
+                    )
+                case SSHError.hostKeyChanged(let expected, let observed):
+                    sshTrustPrompt = SSHTrustPrompt(
+                        approval: .init(target: target, fingerprint: observed, allowSharedCredential: shared), expected: expected
+                    )
+                case SSHError.sharedCredential:
+                    sharedTarget = target
+                default:
+                    sshError = error.localizedDescription
+                }
             }
-            var library = WorkspaceLibrary.load()
-            library.storeSSH(id: id, name: result.name, binding: binding, fingerprint: result.fingerprint)
-            library.save()
-
-            let workspace = Workspace(
-                id: id,
-                name: result.name,
-                rootURL: WorkspaceStorage.workspaceDirectory(for: id),
-                ssh: binding
-            )
-            onWorkspace(workspace)
-            Haptics.success()
-            dismiss()
-        } catch let error as SSHError {
-            switch error {
-            case .untrustedHostKey(let observed):
-                sshTrustPrompt = SSHTrustPrompt(fingerprint: observed, changed: false)
-            case .hostKeyChanged(_, let observed):
-                sshTrustPrompt = SSHTrustPrompt(fingerprint: observed, changed: true)
-            case .sharedCredential(let host):
-                sharedSSHHost = host
-            default:
-                sshError = error.localizedDescription
-            }
-        } catch {
-            sshError = error.localizedDescription
         }
-    }
-
-    private static func parseRepository(_ text: String) throws -> (owner: String, repo: String) {
-        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if value.hasPrefix("git@github.com:") {
-            value = String(value.dropFirst("git@github.com:".count))
-        } else if value.contains("://") {
-            guard let components = URLComponents(string: value),
-                  components.scheme?.lowercased() == "https",
-                  components.host?.lowercased() == "github.com",
-                  components.user == nil,
-                  components.password == nil else {
-                throw GitHubError.transport("Use a GitHub repository URL or owner/repository path.")
-            }
-            value = components.path
-        } else if value.hasPrefix("github.com/") {
-            value = String(value.dropFirst("github.com/".count))
-        }
-        value = value.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        if value.hasSuffix(".git") { value.removeLast(4) }
-        let parts = value.split(separator: "/").map(String.init)
-        guard parts.count >= 2, !parts[0].isEmpty, !parts[1].isEmpty else {
-            throw GitHubError.transport("Use owner/repository, for example ykz2111/iVisualStudio.")
-        }
-        return (parts[0], parts[1])
     }
 }

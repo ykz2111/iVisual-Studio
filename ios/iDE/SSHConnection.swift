@@ -647,7 +647,7 @@ final class SSHConnection: @unchecked Sendable {
         }
     }
 
-    private final class HostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
+    final class HostKeyValidator: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
         private static let logger = Logger(subsystem: "groovelabz.iVisualStudio", category: "SSH")
         private let expected: String?
         private(set) var observed: String?
@@ -756,21 +756,25 @@ enum OpenSSHKey {
 
         guard let magic = "openssh-key-v1".data(using: .utf8),
               data.count > magic.count,
-              data.prefix(magic.count) == magic else { return nil }
+              data.prefix(magic.count) == magic, data[magic.count] == 0 else { return nil }
 
         var reader = Reader(data: data.dropFirst(magic.count + 1))
         guard let cipher = reader.string(), let kdf = reader.string(),
               cipher == "none", kdf == "none",
-              reader.uint32() != nil,
-              reader.lengthPrefixed() != nil,                 // public key blob
+              reader.lengthPrefixed()?.isEmpty == true,       // no KDF options
+              reader.uint32() == 1,                           // one key
+              let publicBlock = reader.lengthPrefixed(),
               let privateBlock = reader.lengthPrefixed() else { return nil }
 
+        var outer = Reader(data: publicBlock)
         var inner = Reader(data: privateBlock)
-        guard inner.uint32() != nil, inner.uint32() != nil,
-              let type = inner.string(), type == "ssh-ed25519",
-              inner.lengthPrefixed() != nil,                  // public key
-              let privateBytes = inner.lengthPrefixed(),
-              privateBytes.count >= 64 else { return nil }
+        guard outer.string() == "ssh-ed25519",
+              let publicBytes = outer.lengthPrefixed(), publicBytes.count == 32,
+              let check = inner.uint32(), inner.uint32() == check,
+              inner.string() == "ssh-ed25519",
+              inner.lengthPrefixed() == publicBytes,
+              let privateBytes = inner.lengthPrefixed(), privateBytes.count == 64,
+              privateBytes.suffix(32) == publicBytes else { return nil }
         // The ed25519 private blob is the 32-byte seed followed by the public key.
         return Data(privateBytes.prefix(32))
     }
@@ -791,6 +795,11 @@ enum OpenSSHKey {
         privateBlob.append(lengthPrefixed(key.publicKey.rawRepresentation))
         privateBlob.append(lengthPrefixed(key.rawRepresentation + key.publicKey.rawRepresentation))
         privateBlob.append(lengthPrefixed(Data()))
+        var padding: UInt8 = 1
+        while !privateBlob.count.isMultiple(of: 8) {
+            privateBlob.append(padding)
+            padding += 1
+        }
 
         var envelope = Data("openssh-key-v1".utf8)
         envelope.append(0)

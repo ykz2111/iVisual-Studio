@@ -18,3 +18,8 @@ ios/Harness/*/.build/
 
 # node-gyp configure output (stray build artifacts)
 build/
+
+# Nested local clone of this repo (agent worktree scratch)
+/iVisualStudio-main/
+node_modules/
+package-lock.json

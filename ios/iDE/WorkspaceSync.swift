@@ -16,10 +16,18 @@ actor WorkspaceSync {
 
     /// Copies the branch's text files into the workspace folder and records the
     /// blob ids, so a later commit only has to send what changed.
-    func cloneGitHub(owner: String, repo: String, branch: String) async throws -> (binding: GitHubBinding, name: String) {
-        let token = try await GitHubClient.activeToken()
-        let client = GitHubClient(token: token)
+    func cloneGitHub(
+        owner: String, repo: String, branch: String, client suppliedClient: GitHubClient? = nil
+    ) async throws -> Workspace {
+        let client: GitHubClient
+        if let suppliedClient {
+            client = suppliedClient
+        } else {
+            client = GitHubClient(token: try await GitHubClient.activeToken())
+        }
         let repository = try await client.repository(owner: owner, repo: repo)
+        let owner = repository.owner.login
+        let repo = repository.name
         let branchName = branch.isEmpty ? repository.defaultBranch : branch
 
         let id = "github:\(owner)/\(repo)@\(branchName)"
@@ -30,13 +38,21 @@ actor WorkspaceSync {
 
         let folder = WorkspaceStorage.workspaceDirectory(for: id)
         try WorkspaceStorage.ensureDirectory(WorkspaceStorage.root)
-        if FileManager.default.fileExists(atPath: folder.path) {
-            let library = WorkspaceLibrary.load()
-            if library.isArchived(id: id), let binding = library.githubBinding(id: id) {
-                return (binding, library.github.first { $0.id == id }?.name ?? repo)
+        var library = try WorkspaceLibrary.readStored()
+        if let entry = library.github.first(where: {
+            $0.owner.caseInsensitiveCompare(owner) == .orderedSame &&
+            $0.repo.caseInsensitiveCompare(repo) == .orderedSame && $0.branch == branchName
+        }), let binding = library.githubBinding(id: entry.id) {
+            let existing = WorkspaceStorage.workspaceDirectory(for: entry.id)
+            if FileManager.default.fileExists(atPath: existing.path) {
+                if library.isArchived(id: entry.id) {
+                    library.restoreRemote(id: entry.id)
+                    try library.persist()
+                }
+                return Workspace(id: entry.id, name: entry.name, rootURL: existing, github: binding)
             }
-            throw GitHubError.workspaceAlreadyExists
         }
+        guard !FileManager.default.fileExists(atPath: folder.path) else { throw GitHubError.workspaceAlreadyExists }
         let head = try await client.head(owner: owner, repo: repo, branch: branchName)
         let tree = try await client.tree(owner: owner, repo: repo, sha: head.treeSHA)
         let stagingFolder = WorkspaceStorage.root.appendingPathComponent(".clone-\(UUID().uuidString)", isDirectory: true)
@@ -84,8 +100,7 @@ actor WorkspaceSync {
         }
         if let fileWriteError { throw fileWriteError }
         if let fetchError { throw GitHubError.transport(fetchError) }
-        try FileManager.default.moveItem(at: stagingFolder, to: folder)
-
+        try Task.checkCancellation()
         let binding = GitHubBinding(
             owner: owner,
             repo: repo,
@@ -94,7 +109,18 @@ actor WorkspaceSync {
             baseTree: head.treeSHA,
             blobs: blobs
         )
-        return (binding, repo)
+        library = try WorkspaceLibrary.readStored()
+        library.storeGithub(id: id, name: repo, binding: binding)
+        library.restoreRemote(id: id)
+        try FileManager.default.moveItem(at: stagingFolder, to: folder)
+        do {
+            try library.persist()
+        } catch {
+            // Only this clone's new folder exists here; existing mirrors returned above.
+            try? FileManager.default.removeItem(at: folder)
+            throw error
+        }
+        return Workspace(id: id, name: repo, rootURL: folder, github: binding)
     }
 
     /// Pulls files that changed on the branch since the last sync. Files edited
@@ -180,12 +206,6 @@ actor WorkspaceSync {
         let folder = WorkspaceStorage.workspaceDirectory(for: id)
         let lookup = try TrackedFileLookup(in: folder)
         let localPaths = WorkspaceStorage.textFiles(under: folder)
-        let client: GitHubClient?
-        if GitHubClient.isSignedIn {
-            client = GitHubClient(token: try await GitHubClient.activeToken())
-        } else {
-            client = nil
-        }
         var changes: [PendingChange] = []
 
         for path in localPaths {
@@ -194,11 +214,7 @@ actor WorkspaceSync {
                 changes.append(PendingChange(path: path, status: .added, current: current, baseSHA: nil, mirrored: nil))
                 continue
             }
-            if let client,
-               let base = try? await client.blobText(owner: binding.owner, repo: binding.repo, sha: baseSHA),
-               base.utf8.elementsEqual(current.utf8) {
-                continue
-            }
+            if WorkspaceStorage.gitBlobID(current) == baseSHA { continue }
             changes.append(PendingChange(path: path, status: .modified, current: current, baseSHA: baseSHA, mirrored: nil))
         }
 
@@ -281,31 +297,31 @@ actor WorkspaceSync {
     /// Mirrors a remote directory into the workspace folder and records the
     /// digests, so later writes know what the remote last looked like.
     func connectSSH(
-        host: String,
-        port: Int,
-        username: String,
-        remotePath: String,
-        auth: SSHConnection.Auth,
-        trustedFingerprint: String? = nil,
-        allowSharedCredential: Bool = false
-    ) async throws -> (name: String, fingerprint: String, files: [String]) {
+        target: SSHBinding, auth: SSHConnection.Auth, approval: SSHBinding.Approval? = nil
+    ) async throws -> Workspace {
+        let host = target.host, port = target.port, username = target.username, remotePath = target.remotePath
         let sessionGeneration = sshSessionGeneration
-        let library = WorkspaceLibrary.load()
+        let library = try WorkspaceLibrary.readStored()
         let id = "ssh:\(username)@\(host):\(port)/\(remotePath)"
         let folder = WorkspaceStorage.workspaceDirectory(for: id)
         try WorkspaceStorage.ensureDirectory(WorkspaceStorage.root)
         let folderExists = FileManager.default.fileExists(atPath: folder.path)
+        // Older workspace IDs share a truncated filename with their Keychain accounts.
+        // Never consult another workspace's saved pin when those names collide.
+        guard !library.ssh.contains(where: {
+            $0.id != id && WorkspaceStorage.workspaceDirectory(for: $0.id) == folder
+        }) else { throw SSHError.workspaceAlreadyExists }
         let hasDifferentTrustedHost = library.ssh.contains {
-            $0.host != host && KeychainStore.read(KeychainStore.sshFingerprintAccount(for: $0.id)) != nil
+            ($0.host != host || $0.port != port) && KeychainStore.read(KeychainStore.sshFingerprintAccount(for: $0.id)) != nil
         }
         if WorkspaceLibrary.requiresSharedCredentialConsent(
-            allowShared: allowSharedCredential,
+            allowShared: approval?.target == target && approval?.allowSharedCredential == true,
             usesGlobal: Self.usesGlobalSSHAuth(auth),
             hasDifferentTrustedHost: hasDifferentTrustedHost
         ) {
             throw SSHError.sharedCredential(host: host)
         }
-        let known = trustedFingerprint ?? KeychainStore.read(KeychainStore.sshFingerprintAccount(for: id))
+        let known = approval?.fingerprint(for: target) ?? KeychainStore.read(KeychainStore.sshFingerprintAccount(for: id))
         let connection = try await SSHConnection.open(
             host: host,
             port: port,
@@ -313,7 +329,7 @@ actor WorkspaceSync {
             auth: auth,
             knownFingerprint: known
         )
-        guard sessionGeneration == sshSessionGeneration else {
+        guard !Task.isCancelled, sessionGeneration == sshSessionGeneration else {
             await connection.close()
             throw SSHError.transport("The SSH session was cancelled. Reconnect from Connections.")
         }
@@ -321,9 +337,15 @@ actor WorkspaceSync {
         let existing = library.sshEntry(id: id)
         if WorkspaceLibrary.canReenroll(existing: existing, folderExists: folderExists), let existing {
             // Explicit re-enrollment preserves local edits and upgrades legacy credentials.
+            do {
+                try persistSSH(id: id, name: existing.name, target: target, fingerprint: connection.fingerprint, auth: auth)
+            } catch {
+                await connection.close()
+                throw error
+            }
             let previous = sessions.updateValue(connection, forKey: id)
             await previous?.close()
-            return (existing.name, connection.fingerprint, WorkspaceLibrary.mirror(id: id).keys.sorted())
+            return Workspace(id: id, name: existing.name, rootURL: folder, ssh: target)
         }
         guard !folderExists else {
             await connection.close()
@@ -359,21 +381,42 @@ actor WorkspaceSync {
                 try WorkspaceStorage.write(text, to: stagingFolder.appendingPathComponent(path))
                 mirror[path] = WorkspaceStorage.digest(text)
             }
+            try Task.checkCancellation()
+            let component = (remotePath as NSString).lastPathComponent
+            let name = component.isEmpty ? host : component
             try FileManager.default.moveItem(at: stagingFolder, to: folder)
             do {
                 try WorkspaceLibrary.writeMirror(mirror, id: id)
+                try persistSSH(id: id, name: name, target: target, fingerprint: connection.fingerprint, auth: auth)
             } catch {
                 try? FileManager.default.removeItem(at: folder)
+                try? FileManager.default.removeItem(at: WorkspaceStorage.mirrorFile(for: id))
                 throw error
             }
 
             sessions[id] = connection
-            let name = (remotePath as NSString).lastPathComponent
-            return (name.isEmpty ? host : name, connection.fingerprint, Array(mirror.keys).sorted())
+            return Workspace(id: id, name: name, rootURL: folder, ssh: target)
         } catch {
             await connection.close()
             throw error
         }
+    }
+
+    private func persistSSH(id: String, name: String, target: SSHBinding, fingerprint: String, auth: SSHConnection.Auth) throws {
+        var library = try WorkspaceLibrary.readStored()
+        let keyAccount = KeychainStore.sshWorkspaceKeyAccount(for: id)
+        let passwordAccount = KeychainStore.sshWorkspacePasswordAccount(for: id)
+        switch auth {
+        case .privateKey(let key):
+            try KeychainStore.save(key, for: keyAccount)
+            try KeychainStore.removeChecked(passwordAccount)
+        case .password(let password):
+            try KeychainStore.save(password, for: passwordAccount)
+            try KeychainStore.removeChecked(keyAccount)
+        }
+        try library.storeSSH(id: id, name: name, binding: target, fingerprint: fingerprint)
+        library.restoreRemote(id: id)
+        try library.persist()
     }
 
     /// Runs a command on an already-connected SSH workspace, for the terminal

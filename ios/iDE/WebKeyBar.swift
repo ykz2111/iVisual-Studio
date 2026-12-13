@@ -3,8 +3,7 @@ import UIKit
 
 /// Software-keyboard shortcut bar for the web workspace. It is the on-screen
 /// counterpart of the editor strip: sticky ⌘ ⌃ ⌥ ⇧ modifiers, then one key. Hardware
-/// keyboards are not used. Its geometry follows the design contract: 44 pt targets,
-/// a 48 pt bar, 8 pt gaps, and colour carried by a stroke as well as the fill.
+/// keyboards are not used. Keys are at least 48 pt with 8 pt gaps.
 struct WebKeyBarView: View {
     @ObservedObject var controller: WebKeyController
     let onRoute: (WebKeyRoute) -> Void
@@ -24,7 +23,7 @@ struct WebKeyBarView: View {
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .padding(.vertical, 3)
         }
         .frame(height: barHeight)
         .frame(maxWidth: .infinity)
@@ -44,7 +43,7 @@ struct WebKeyBarView: View {
             Text(key.label)
                 .font(.system(size: keyFontSize, weight: .semibold, design: .monospaced))
                 .padding(.horizontal, key.label.count > 2 ? 10 : 6)
-                .frame(minWidth: IDETheme.minimumHitTarget, minHeight: IDETheme.minimumHitTarget)
+                .frame(minWidth: IDETheme.recommendedHitTarget, minHeight: IDETheme.recommendedHitTarget)
                 .foregroundStyle(isActive ? IDETheme.onAccent : IDETheme.primary)
                 .background(
                     isActive ? IDETheme.azure : IDETheme.elevated,
@@ -56,9 +55,9 @@ struct WebKeyBarView: View {
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityName(for: key))
+        .accessibilityLabel(key.spokenName)
         .accessibilityAddTraits(isActive ? .isSelected : [])
-        .accessibilityHint(isModifier(key.action) ? "Arms the next key" : "")
+        .accessibilityHint(key.isModifier ? "Applies to the next key" : "")
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: isActive)
     }
 
@@ -86,28 +85,4 @@ struct WebKeyBarView: View {
         }
     }
 
-    private func isModifier(_ action: KeyboardAccessoryAction) -> Bool {
-        switch action {
-        case .meta, .ctrl, .alt, .shift: return true
-        default: return false
-        }
-    }
-
-    /// VoiceOver reads the Mac name, not the glyph: "Command", "Control", "Option".
-    private func accessibilityName(for key: KeyboardAccessoryKey) -> String {
-        switch key.action {
-        case .meta: return "Command"
-        case .ctrl: return "Control"
-        case .alt: return "Option"
-        case .shift: return "Shift"
-        case .copy: return "Copy"
-        case .paste: return "Paste"
-        case .cut: return "Cut"
-        case .undo: return "Undo"
-        case .redo: return "Redo"
-        case .openPalette(let quickOpen): return quickOpen ? "Quick open" : "Command palette"
-        case .dismissKeyboard: return "Hide keyboard"
-        default: return key.label
-        }
-    }
 }
