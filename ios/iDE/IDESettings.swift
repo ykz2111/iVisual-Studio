@@ -30,10 +30,10 @@ enum IDESettings {
         set { UserDefaults.standard.set(newValue, forKey: hapticsKey) }
     }
 
-    /// The app-wide palette (Machined Obsidian by default).
+    /// Use the same fallback here as the app and Settings, without writing over a saved choice.
     static var theme: IDEThemeName {
         get {
-            IDEThemeName(rawValue: UserDefaults.standard.string(forKey: themeKey) ?? "") ?? .obsidian
+            IDEThemeName(rawValue: UserDefaults.standard.string(forKey: themeKey) ?? "") ?? .defaultValue
         }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: themeKey) }
     }

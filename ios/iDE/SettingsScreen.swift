@@ -6,8 +6,8 @@ struct SettingsScreen: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("ide.haptics.enabled") private var haptics = true
-    @AppStorage("ide.appearance") private var appearance: IDEAppearance = .dark
-    @AppStorage("ide.theme") private var theme: IDEThemeName = .obsidian
+    @AppStorage("ide.appearance") private var appearance: IDEAppearance = .defaultValue
+    @AppStorage("ide.theme") private var theme: IDEThemeName = .defaultValue
     @AppStorage("ide.editor.codeSize") private var codeSize = 13.5
     @AppStorage("ide.advanced.webview") private var advancedWeb = false
     @AppStorage("ide.advanced.webURL") private var webURL = ""

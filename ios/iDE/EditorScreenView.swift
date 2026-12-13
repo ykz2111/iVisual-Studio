@@ -655,6 +655,5 @@ private struct LSPOverrideConfirmSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 }
