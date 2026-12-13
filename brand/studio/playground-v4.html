@@ -1334,11 +1334,6 @@
       if (!exporting) $("download-png").disabled = false;
       $("png-scale").value = String(scale);
       $("png-scale").title = oversized ? "PNG limit: 16 million pixels and 8192 px per side" : "";
-      /* Never leave a click with no answer: the button stays live and the
-         export explains itself when the size is past the 32 MP cap. */
-      if (!exporting) $("download-png").disabled = false;
-      $("png-scale").value = String(scale);
-      $("png-scale").title = oversized ? "This size is over 32 million pixels" : "";
       $("stats").innerHTML =
         "<div><dt>Output</dt><dd>" + c.w + "×" + c.h + "</dd></div>" +
         "<div><dt>Ratio</dt><dd>" + (c.w / c.h).toFixed(2) + ":1</dd></div>" +
