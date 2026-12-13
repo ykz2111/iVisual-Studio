@@ -15,6 +15,8 @@ struct GitScreen: View {
     @State private var banner: Banner?
     @State private var statusLine: String?
     @State private var liveGitHub: GitHubBinding?
+    @State private var needsGitHubSignIn = false
+    @State private var failedToLoad = false
 
     enum Banner {
         case error(String)
@@ -41,6 +43,9 @@ struct GitScreen: View {
                         .foregroundStyle(IDETheme.secondary)
                         .frame(minHeight: IDETheme.recommendedHitTarget, alignment: .leading)
                         .listRowBackground(IDETheme.chassis)
+                } else if failedToLoad {
+                    Button("Retry loading changes") { Task { await load() } }
+                        .frame(minHeight: IDETheme.minimumHitTarget)
                 } else if changes.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Working tree clean")
@@ -67,17 +72,26 @@ struct GitScreen: View {
                             .buttonStyle(.plain)
                             .accessibilityLabel(selected.contains(change.path) ? "Deselect \(change.name)" : "Select \(change.name)")
 
-                            NavigationLink {
-                                DiffScreen(
-                                    title: change.name,
-                                    original: originalText(for: change),
-                                    current: change.current,
-                                    subtitle: change.path
-                                )
-                            } label: {
-                                changeRow(change)
+                            if change.baseSHA != nil && baseCache[change.path] == nil {
+                                VStack(alignment: .leading) {
+                                    changeRow(change)
+                                    Text(needsGitHubSignIn ? "Sign in to GitHub to view this diff." : "Base version unavailable. Pull down to retry.")
+                                        .font(.footnote)
+                                        .foregroundStyle(IDETheme.secondary)
+                                }
+                            } else {
+                                NavigationLink {
+                                    DiffScreen(
+                                        title: change.name,
+                                        original: originalText(for: change),
+                                        current: change.current,
+                                        subtitle: change.path
+                                    )
+                                } label: {
+                                    changeRow(change)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                         .listRowBackground(IDETheme.chassis)
                         .listRowSeparatorTint(IDETheme.border)
@@ -115,7 +129,21 @@ struct GitScreen: View {
                     .frame(minHeight: IDETheme.minimumHitTarget)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { commitBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if needsGitHubSignIn {
+                Text("Sign in to GitHub in Connections to commit and push. Your edits are saved locally.")
+                    .font(.footnote)
+                    .padding(IDETheme.pageGutter)
+                    .frame(maxWidth: .infinity)
+                    .background(IDETheme.thumbBar)
+            } else {
+                commitBar
+            }
+        }
+        .refreshable {
+            guard !isBusy, !isLoading, github != nil else { return }
+            await load()
+        }
         .task { await load() }
     }
 
@@ -278,6 +306,8 @@ struct GitScreen: View {
 
     private func load(showing notice: Banner? = nil) async {
         isLoading = true
+        failedToLoad = false
+        needsGitHubSignIn = github != nil && !GitHubClient.isSignedIn
         banner = notice
         changes = []
         selected = []
@@ -288,7 +318,7 @@ struct GitScreen: View {
             }
             if let github {
                 let pending = try await WorkspaceSync.shared.changes(binding: github)
-                for change in pending where change.baseSHA != nil && change.status != .added {
+                for change in pending where !needsGitHubSignIn && change.baseSHA != nil && change.status != .added {
                     if let base = try? await WorkspaceSync.shared.baseText(binding: github, path: change.path) {
                         baseCache[change.path] = base
                     }
@@ -299,6 +329,7 @@ struct GitScreen: View {
             }
             selected = Set(changes.map(\.path))
         } catch {
+            failedToLoad = true
             banner = .error(error.localizedDescription)
         }
         isLoading = false

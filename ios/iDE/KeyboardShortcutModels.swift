@@ -62,6 +62,33 @@ struct KeyboardAccessoryKey: Identifiable, Codable, Equatable, Hashable {
         }
     }
 
+    var spokenName: String {
+        switch action {
+        case .meta: return "Command"
+        case .ctrl: return "Control"
+        case .alt: return "Option"
+        case .shift: return "Shift"
+        case .esc: return "Escape"
+        case .left: return "Left arrow"
+        case .right: return "Right arrow"
+        case .up: return "Up arrow"
+        case .down: return "Down arrow"
+        case .copy: return "Copy"
+        case .paste: return "Paste"
+        case .cut: return "Cut"
+        case .undo: return "Undo"
+        case .redo: return "Redo"
+        case .openPalette(let quickOpen): return quickOpen ? "Quick open" : "Command palette"
+        case .dismissKeyboard: return "Hide keyboard"
+        case .snippet("{}"): return "Braces"
+        case .snippet("()"): return "Parentheses"
+        case .snippet("[]"): return "Square brackets"
+        case .snippet("=>"): return "Equals, greater than"
+        case .snippet(";"): return "Semicolon"
+        default: return label
+        }
+    }
+
     static let defaultEditorKeys: [KeyboardAccessoryKey] = [
         .init(id: "ed-esc", label: "Esc", systemImage: nil, action: .esc),
         .init(id: "ed-ctrl", label: "Ctrl", systemImage: nil, action: .ctrl),

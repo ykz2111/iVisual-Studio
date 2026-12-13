@@ -6,27 +6,13 @@ struct WelcomeView: View {
     var onOpenCodespace: ((CodespacesClient.Codespace) -> Void)? = nil
 
     @State private var path: [WelcomeRoute] = []
-    @State private var httpsUsername = ""
-    @State private var httpsToken = ""
-    @State private var sshHost = "github.com"
-    @State private var sshPort = "22"
-    @State private var sshUsername = "git"
-    @State private var sshRemotePath = ""
-    @State private var sshKey = ""
-    @State private var sshPassphrase = ""
-    @State private var sshTrustState: SSHHostTrustState = .untrusted(
-        fingerprint: "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
-    )
-    @State private var showLegacyConnections = false
+    @State private var showAllConnections = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack(path: $path) {
-            ZStack {
-                IDETheme.canvas.ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 12) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -70,7 +56,7 @@ struct WelcomeView: View {
                             .foregroundStyle(IDETheme.primary)
                             .padding(.top, 24)
 
-                        Text("Sign in to bring your repos, issues and pull requests with you.")
+                        Text("Sign in for your GitHub repositories and Codespaces, or open a public repository or SSH workspace.")
                             .font(.body)
                             .foregroundStyle(IDETheme.secondary)
                             .padding(.top, 8)
@@ -78,9 +64,6 @@ struct WelcomeView: View {
                     .padding(.horizontal, IDETheme.pageGutter)
                     .padding(.top, 12)
 
-                    Spacer()
-
-                    // Primary controls anchored in the bottom 35% thumb arc.
                     VStack(spacing: 12) {
                         providerButton(
                             title: "Continue with GitHub",
@@ -114,7 +97,7 @@ struct WelcomeView: View {
                             HStack(spacing: 10) {
                                 Image(systemName: "arrow.down.doc")
                                     .font(.body.weight(.semibold))
-                                Text("Clone a repository")
+                                Text("Clone or connect over SSH")
                                     .font(.body.weight(.semibold))
                             }
                             .frame(maxWidth: .infinity, minHeight: IDETheme.recommendedHitTarget)
@@ -127,15 +110,17 @@ struct WelcomeView: View {
                         }
                         .buttonStyle(.plain)
                     }
-            .padding(.horizontal, IDETheme.pageGutter)
-            .padding(.bottom, 24)
+                    .padding(.horizontal, IDETheme.pageGutter)
+                    .padding(.top, 24)
+                    .padding(.bottom, 24)
             }
-            }
+            .defaultScrollAnchor(.bottom, for: .alignment)
+            .background(IDETheme.canvas.ignoresSafeArea())
             .pocketNavigationChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("All Connections") {
-                        showLegacyConnections = true
+                        showAllConnections = true
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(IDETheme.secondary)
@@ -145,19 +130,19 @@ struct WelcomeView: View {
                         .frame(minHeight: IDETheme.minimumHitTarget)
                 }
             }
-            .sheet(isPresented: $showLegacyConnections) {
+            .sheet(isPresented: $showAllConnections) {
                 NavigationStack {
                     ConnectScreen(
                         onWorkspace: { workspace in
-                            showLegacyConnections = false
+                            showAllConnections = false
                             onOpenWorkspace(workspace)
                         },
                         onOpenWebIDE: { url in
-                            showLegacyConnections = false
+                            showAllConnections = false
                             onOpenWebIDE(url)
                         },
                         onOpenCodespace: { codespace in
-                            showLegacyConnections = false
+                            showAllConnections = false
                             if let onOpenCodespace {
                                 onOpenCodespace(codespace)
                             } else if let url = codespace.editorURL {
@@ -182,44 +167,14 @@ struct WelcomeView: View {
                         }
                     )
                 case .clone(let initialMode):
-                    CloneRepositoryView(
-                        initialMode: initialMode,
-                        path: $path,
-                        httpsUsername: $httpsUsername,
-                        httpsToken: $httpsToken,
-                        sshHost: $sshHost,
-                        sshPort: $sshPort,
-                        sshUsername: $sshUsername,
-                        sshRemotePath: $sshRemotePath,
-                        sshKey: $sshKey,
-                        sshPassphrase: $sshPassphrase,
-                        sshTrustState: $sshTrustState,
-                        onCloned: { workspace in
-                            onOpenWorkspace(workspace)
-                        }
+                    ConnectScreen(
+                        onWorkspace: onOpenWorkspace,
+                        onOpenWebIDE: onOpenWebIDE,
+                        onOpenCodespace: onOpenCodespace,
+                        initialMode: initialMode
                     )
-                case .authHTTPS:
-                    AuthHTTPSView(
-                        username: $httpsUsername,
-                        token: $httpsToken
-                    )
-                case .authSSH:
-                    AuthSSHView(
-                        host: $sshHost,
-                        port: $sshPort,
-                        username: $sshUsername,
-                        remotePath: $sshRemotePath,
-                        privateKey: $sshKey,
-                        passphrase: $sshPassphrase,
-                        trustState: $sshTrustState
-                    )
-                case .repoManage(let provider):
-                    RepoManageView(
-                        provider: provider,
-                        onOpenWorkspace: { workspace in
-                            onOpenWorkspace(workspace)
-                        }
-                    )
+                case .repoManage:
+                    RepoManageView(onOpenWorkspace: onOpenWorkspace)
                 case .codespacesHub:
                     CodespacesHubView(
                         onOpenCodespace: { codespace in

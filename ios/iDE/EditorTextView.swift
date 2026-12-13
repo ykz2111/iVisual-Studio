@@ -870,6 +870,7 @@ struct EditorTextView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> CodeTextView {
         let view = CodeTextView()
+        view.accessibilityLabel = "Code editor"
         context.coordinator.textView = view
         view.delegate = context.coordinator
         view.onTextChanged = { [weak coordinator = context.coordinator] in coordinator?.textDidChange() }

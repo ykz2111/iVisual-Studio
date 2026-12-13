@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="874" viewBox="0 0 402 874" role="img" aria-label="S3 Editor">
+  <title>S3 Editor</title>
+  <desc>Editor surface with true-black canvas, token syntax, active line, caret, and key row.</desc>
+  <defs><clipPath id="screen"><rect x="0" y="0" width="402" height="874" rx="44"/></clipPath></defs>
+  <g clip-path="url(#screen)">
+    <rect width="402" height="874" fill="#05080E"/>
+    <g aria-label="Dynamic Island"><rect x="131" y="14" width="140" height="36" rx="18" fill="#000000"/><circle cx="151" cy="32" r="4" fill="#14F1D9"/><text x="163" y="36" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="10" font-weight="500" fill="#9BB0C5">codespace · 14 ms</text></g>
+<g aria-label="Document strip"><rect x="0" y="59" width="402" height="44" fill="#05080E"/><text x="16" y="87" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="18" font-weight="500" fill="#9BB0C5">‹</text><text x="201" y="87" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#F4F9FD">RunestoneView.swift</text><circle cx="344" cy="81" r="3" fill="#FBBF24"/><text x="362" y="87" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="16" font-weight="400" fill="#9BB0C5">⌄</text><text x="384" y="87" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="18" font-weight="500" fill="#9BB0C5">⋯</text><line x1="0" y1="103" x2="402" y2="103" stroke="#9BB0C5" stroke-opacity="0.12"/></g>
+<rect x="0" y="103" width="402" height="673" fill="#000000"/>
+<text x="34" y="121" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">12</text>
+<text x="52" y="121" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#A855F7">func</text>
+<text x="84.4" y="121" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD"> makeEditor() {</text>
+<text x="34" y="143" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">13</text>
+<text x="52" y="143" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#A855F7">  let</text>
+<text x="92.5" y="143" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD"> view = </text>
+<text x="157.3" y="143" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#38BDF8">EditorView</text>
+<text x="238.3" y="143" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">()</text>
+<rect x="44" y="151" width="358" height="22" fill="#38BDF8" fill-opacity="0.14"/>
+<rect x="44" y="151" width="2" height="22" fill="#38BDF8"/>
+<text x="34" y="165" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">14</text>
+<text x="52" y="165" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  view.theme = .</text>
+<text x="181.6" y="165" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#14F1D9">iDEObsidian</text>
+<text x="34" y="187" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">15</text>
+<text x="52" y="187" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">  view.lineHeight = </text>
+<text x="214.0" y="187" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#FBBF24">22</text>
+<text x="34" y="209" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">16</text>
+<text x="52" y="209" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#A855F7">  return</text>
+<text x="116.8" y="209" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD"> view</text>
+<text x="34" y="231" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">17</text>
+<text x="52" y="231" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#F4F9FD">}</text>
+<text x="34" y="253" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">18</text>
+<text x="34" y="275" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#9BB0C5">19</text>
+<text x="52" y="275" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="400" fill="#64748B">// Open a remote workspace</text>
+<rect x="284" y="151" width="2" height="18" rx="1" fill="#14F1D9"/>
+<g aria-label="Key row"><rect x="0" y="776" width="402" height="64" fill="#131E2E"/><rect x="12" y="784" width="48" height="48" rx="8" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.12"/><text x="36.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#F4F9FD">←</text><rect x="68" y="784" width="48" height="48" rx="8" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.12"/><text x="92.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#F4F9FD">→</text><rect x="124" y="784" width="48" height="48" rx="8" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.12"/><text x="148.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#F4F9FD">↕</text><rect x="180" y="784" width="48" height="48" rx="8" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.12"/><text x="204.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#F4F9FD">Tab</text><rect x="236" y="784" width="48" height="48" rx="8" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.12"/><text x="260.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#F4F9FD">⌫</text><rect x="292" y="784" width="72" height="48" rx="10" fill="#34D399" fill-opacity="0.18" stroke="#34D399" stroke-opacity="0.55"/><text x="328.0" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="700" fill="#34D399">RUN ▶</text><circle cx="191" cy="836" r="2" fill="#38BDF8" fill-opacity="1"/><circle cx="201" cy="836" r="2" fill="#64748B" fill-opacity="0.45"/><circle cx="211" cy="836" r="2" fill="#64748B" fill-opacity="0.45"/></g>
+    <rect x="134" y="860" width="134" height="5" rx="2.5" fill="#F4F9FD" fill-opacity="0.28"/>
+  </g>
+  <rect x="0.5" y="0.5" width="401" height="873" rx="43.5" fill="none" stroke="#9BB0C5" stroke-opacity="0.18"/>
+</svg>

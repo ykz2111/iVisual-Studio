@@ -185,6 +185,7 @@ enum WorkspaceSyncTests {
     static let githubID = "github:acme/widgets@main"
 
     static func main() async throws {
+        try await BetaWorkflowCases.run()
         try await changedFileCases()
         try await deletionCases()
         try await unavailableBaseIsolation()

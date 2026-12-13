@@ -17,21 +17,21 @@
 
   <text x="72" y="328" fill="#F4F9FD" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="96" font-weight="700" letter-spacing="-2">iVisualStudio</text>
   <g transform="translate(72, 372)">
-    <rect width="236" height="44" rx="22" fill="#111A27" stroke="#14F1D9" stroke-opacity="0.5"/>
+    <rect width="236" height="44" rx="22" fill="#111926" stroke="#14F1D9" stroke-opacity="0.5"/>
     <circle cx="24" cy="22" r="5" fill="#34D399"/>
-    <text x="40" y="28" fill="#64FAE7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600">codespace · demo</text>
+    <text x="40" y="28" fill="#14F1D9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600">codespace · demo</text>
   </g>
 
-  <rect x="805" y="40" width="270" height="560" rx="44" fill="#060A10" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="805" y="40" width="270" height="560" rx="44" fill="#05080E" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
   <rect x="815" y="50" width="250" height="540" rx="36" fill="#0A0F18"/>
   <rect x="881" y="62" width="118" height="24" rx="12" fill="#000000"/>
-  <text x="940" y="78" text-anchor="middle" fill="#64FAE7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">codespace · demo</text>
+  <text x="940" y="78" text-anchor="middle" fill="#14F1D9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600">codespace · demo</text>
 
   <rect x="835" y="104" width="104" height="22" rx="7" fill="#131E2E" stroke="#14F1D9" stroke-opacity="0.6"/>
   <rect x="843" y="111" width="8" height="8" rx="1.5" fill="#34D399" fill-opacity="0.8"/>
   <text x="856" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#F4F9FD">bootstrap.sh</text>
   <rect x="947" y="104" width="96" height="22" rx="7" fill="none" stroke="#38BDF8" stroke-opacity="0.25"/>
-  <rect x="955" y="111" width="8" height="8" rx="1.5" fill="#7DD3FC" fill-opacity="0.8"/>
+  <rect x="955" y="111" width="8" height="8" rx="1.5" fill="#38BDF8" fill-opacity="0.8"/>
   <text x="968" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#9BB0C5">README.md</text>
 
   <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#64748B" text-anchor="end">
@@ -46,11 +46,11 @@
   </g>
   <rect x="854" y="265" width="3" height="14" fill="#34D399"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">
-    <text x="860" y="153"><tspan fill="#C4B5FD">if</tspan><tspan fill="#F4F9FD"> ! git clone</tspan></text>
-    <text x="872" y="177"><tspan fill="#7DD3FC">echo</tspan><tspan fill="#6EE7B7"> "✗ Failed"</tspan></text>
-    <text x="872" y="201"><tspan fill="#C4B5FD">exit</tspan><tspan fill="#FBBF24"> 1</tspan></text>
-    <text x="860" y="225" fill="#C4B5FD">fi</text>
-    <text x="860" y="273"><tspan fill="#7DD3FC">echo</tspan><tspan fill="#6EE7B7"> "✓ Done"</tspan></text>
+    <text x="860" y="153"><tspan fill="#A855F7">if</tspan><tspan fill="#F4F9FD"> ! git clone</tspan></text>
+    <text x="872" y="177"><tspan fill="#38BDF8">echo</tspan><tspan fill="#34D399"> "✗ Failed"</tspan></text>
+    <text x="872" y="201"><tspan fill="#A855F7">exit</tspan><tspan fill="#FBBF24"> 1</tspan></text>
+    <text x="860" y="225" fill="#A855F7">fi</text>
+    <text x="860" y="273"><tspan fill="#38BDF8">echo</tspan><tspan fill="#34D399"> "✓ Done"</tspan></text>
     <text x="860" y="321" fill="#64748B"># Run installer</text>
   </g>
 
@@ -66,11 +66,11 @@
     <rect x="835" y="452" width="46" height="40" rx="8" fill="#131E2E" stroke="#38BDF8" stroke-opacity="0.4"/>
     <text x="858" y="477" fill="#F4F9FD">TAB</text>
     <rect x="889" y="452" width="46" height="40" rx="8" fill="#131E2E" stroke="#38BDF8" stroke-opacity="0.4"/>
-    <text x="912" y="477" fill="#64FAE7">{ }</text>
+    <text x="912" y="477" fill="#14F1D9">{ }</text>
     <rect x="943" y="452" width="46" height="40" rx="8" fill="#131E2E" stroke="#38BDF8" stroke-opacity="0.4"/>
-    <text x="966" y="477" fill="#C4B5FD">⌘P</text>
-    <rect x="997" y="452" width="46" height="40" rx="8" fill="#092420" stroke="#34D399" stroke-opacity="0.6"/>
-    <text x="1020" y="477" fill="#6EE7B7">RUN ▶</text>
+    <text x="966" y="477" fill="#A855F7">⌘P</text>
+    <rect x="997" y="452" width="46" height="40" rx="8" fill="#0A0F18" stroke="#34D399" stroke-opacity="0.6"/>
+    <text x="1020" y="477" fill="#34D399">RUN ▶</text>
   </g>
   <rect x="892" y="504" width="96" height="4" rx="2" fill="#F4F9FD" fill-opacity="0.6"/>
   </g>

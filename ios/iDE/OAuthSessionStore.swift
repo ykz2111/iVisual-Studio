@@ -54,6 +54,7 @@ actor OAuthSessionStore {
     }
 
     func save(_ credential: Credential, for provider: Provider) throws {
+        try Task.checkCancellation()
         let data = try JSONEncoder().encode(credential)
         guard let value = String(data: data, encoding: .utf8) else { throw KeychainStore.KeychainError.encoding }
         try KeychainStore.save(value, for: provider.account)
@@ -65,6 +66,12 @@ actor OAuthSessionStore {
         refreshes[provider] = nil
         KeychainStore.remove(provider.account)
         removeLegacy(for: provider)
+    }
+
+    func eraseCredentials() throws {
+        for task in refreshes.values { task.cancel() }
+        refreshes.removeAll()
+        try KeychainStore.removeAll()
     }
 
     func token(for provider: Provider) async throws -> String {
@@ -89,6 +96,7 @@ actor OAuthSessionStore {
             guard let task = refreshes[provider] else { throw Failure.expired }
             do {
                 let renewed = try await task.value
+                guard !task.isCancelled else { throw Failure.changed }
                 guard stored(for: provider) == credential else {
                     refreshes[provider] = nil
                     if let replacement = stored(for: provider) { return replacement.accessToken }

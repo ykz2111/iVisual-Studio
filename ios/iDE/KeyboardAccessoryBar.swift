@@ -57,7 +57,7 @@ struct KeyboardAccessoryStripView: View {
                             Image(systemName: "slider.horizontal.3")
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(IDETheme.secondary)
-                                .frame(minWidth: IDETheme.minimumHitTarget, minHeight: IDETheme.minimumHitTarget)
+                                .frame(minWidth: IDETheme.recommendedHitTarget, minHeight: IDETheme.recommendedHitTarget)
                                 .background(
                                     IDETheme.chassis,
                                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -72,7 +72,7 @@ struct KeyboardAccessoryStripView: View {
                     }
                 }
                 .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .padding(.vertical, 3)
             }
         }
         .frame(height: IDETheme.recommendedHitTarget + 6)
@@ -104,7 +104,7 @@ struct KeyboardAccessoryStripView: View {
                 }
             }
             .padding(.horizontal, key.label.count > 2 && !isArrowOrSymbolOnly(key) ? 10 : 6)
-            .frame(minWidth: IDETheme.minimumHitTarget, minHeight: IDETheme.minimumHitTarget)
+            .frame(minWidth: IDETheme.recommendedHitTarget, minHeight: IDETheme.recommendedHitTarget)
             .foregroundStyle(isActive ? IDETheme.onAccent : IDETheme.primary)
             .background(
                 isActive ? IDETheme.azure : IDETheme.elevated,
@@ -119,7 +119,8 @@ struct KeyboardAccessoryStripView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(key.label)
+        .accessibilityLabel(key.spokenName)
+        .accessibilityHint(key.isModifier ? "Applies to the next key" : "")
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
