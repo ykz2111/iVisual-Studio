@@ -175,11 +175,12 @@ workflow selects the newest Xcode installed on `macos-latest` and builds the app
 for a generic iOS device, then runs seven offline SwiftPM suites. Live provider round trips, accessibility sign-off, and signed release
 remain separate gates.
 
-- **Codespaces** discovery uses GitHub's device flow with the public client ID
-  of a GitHub OAuth App configured to allow it. The authenticated list and
-  repository/branch links open in WebKit using the provider's browser session.
-  The native transport remains pending a supported connection path and
-  on-device verification.
+- **Codespaces** discovery, lifecycle controls and the local workspace mirror
+  are native (`CodespacesClient.swift`, `CodespacesHubView.swift`,
+  `CodespaceWorkspaceView.swift`), signed in with GitHub's device flow and the
+  public client ID of the project's own OAuth App. Execution, the terminal and
+  container files open the Codespace's Web IDE in WebKit, and the matching SSH
+  workspace slot is offered when one exists.
 - **GitLab Web IDE** opens from a project URL or namespace path using GitLab's
   Web IDE route in WebKit. It uses the user's browser session and adds neither a
   GitLab API client nor a native workspace provider.

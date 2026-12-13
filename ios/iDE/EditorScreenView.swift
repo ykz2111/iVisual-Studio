@@ -168,7 +168,7 @@ struct EditorScreenView: View {
                 saveTask?.cancel()
                 saveState = .saved
                 saveError = nil
-                removeDraft()
+                file.removeDraft()
             } else {
                 _ = rememberDraft()
                 scheduleSave()
@@ -426,8 +426,8 @@ struct EditorScreenView: View {
                     Text("Palette")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .padding(.horizontal, 14)
-                .frame(minHeight: IDETheme.minimumHitTarget)
+                .padding(.horizontal, 10)
+                .frame(minHeight: IDETheme.recommendedHitTarget)
                 .foregroundStyle(IDETheme.onAccent)
                 .background(IDETheme.azure, in: RoundedRectangle(cornerRadius: IDETheme.cardRadius, style: .continuous))
             }
@@ -545,11 +545,12 @@ struct EditorScreenView: View {
     private func load(restoreDraft: Bool = true) {
         do {
             let current = try file.readText()
-            let draft = restoreDraft ? readDraft() : nil
-            if !restoreDraft { removeDraft() }
+            let draft = restoreDraft ? file.readDraft() : nil
+            if !restoreDraft { file.removeDraft() }
             text = draft?.text ?? current
             lastSavedText = current
-            baseDigest = draft?.baseDigest ?? WorkspaceStorage.digest(current)
+            baseDigest = draft.flatMap { $0.text.utf16.elementsEqual(current.utf16) ? nil : $0.baseDigest }
+                ?? WorkspaceStorage.digest(current)
             loadError = nil
             loaded = true
             saveError = nil
@@ -578,18 +579,11 @@ struct EditorScreenView: View {
         guard loaded, !text.utf16.elementsEqual(lastSavedText.utf16) else { return true }
         saveState = .saving
         do {
-            if WorkspaceStorage.digest(try file.readText()) != baseDigest {
-                saveState = .failed
-                let recovery = rememberDraft() ? "Your draft was saved separately." : "Your draft is still open in this editor."
-                saveError = "This file changed outside the editor. \(recovery) Copy your edits before discarding the draft to reload the current file."
-                return false
-            }
-            try file.writeText(text)
+            try file.writeText(text, matching: baseDigest)
             lastSavedText = text
             baseDigest = WorkspaceStorage.digest(text)
             saveState = .saved
             saveError = nil
-            removeDraft()
             return true
         } catch {
             saveState = .failed
@@ -599,37 +593,8 @@ struct EditorScreenView: View {
         }
     }
 
-    private struct Draft: Codable {
-        let baseDigest: String
-        let text: String
-    }
-
-    private var draftURL: URL? {
-        guard !file.workspace.isSample else { return nil }
-        return WorkspaceStorage.root
-            .appendingPathComponent("EditorDrafts", isDirectory: true)
-            .appendingPathComponent(WorkspaceStorage.digest(file.id) + ".json")
-    }
-
-    private func readDraft() -> Draft? {
-        guard let draftURL, let data = try? Data(contentsOf: draftURL) else { return nil }
-        return try? JSONDecoder().decode(Draft.self, from: data)
-    }
-
     private func rememberDraft() -> Bool {
-        guard let draftURL else { return false }
-        do {
-            try WorkspaceStorage.ensureDirectory(draftURL.deletingLastPathComponent())
-            let data = try JSONEncoder().encode(Draft(baseDigest: baseDigest, text: text))
-            try data.write(to: draftURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    private func removeDraft() {
-        if let draftURL { try? FileManager.default.removeItem(at: draftURL) }
+        (try? file.saveDraft(text, baseDigest: baseDigest)) != nil
     }
 }
 

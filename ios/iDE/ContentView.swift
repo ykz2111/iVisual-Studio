@@ -13,7 +13,9 @@ struct ContentView: View {
     @State private var activeFolderAccess: [String: URL] = [:]
     @State private var showArchivedWorkspaces = false
     @State private var showShareInbox = false
-    @State private var shareInboxItems: [ShareInbox.Item] = []
+    @State private var shareInboxItems: [ShareInbox.Entry] = []
+    @State private var inboxReadError: String?
+    @State private var pendingDiscard: ShareInbox.Entry?
     @State private var hasCodespacesCredential = OAuthSessionStore.hasCredential(for: .codespaces)
     @AppStorage("ide.advanced.webview") private var advancedWeb = false
     @AppStorage("ide.advanced.webURL") private var advancedWebURL = ""
@@ -51,7 +53,7 @@ struct ContentView: View {
                 onSettings: { showSettings = true },
                 onOpenCodespaces: { navigationPath.append(.codespacesHub(filterRepo: nil)) },
                 onShowArchive: archivedWorkspaces.isEmpty ? nil : { showArchivedWorkspaces = true },
-                onShowInbox: shareInboxItems.isEmpty ? nil : { showShareInbox = true },
+                onShowInbox: shareInboxItems.isEmpty && inboxReadError == nil ? nil : { showShareInbox = true },
                 onRemove: remove
             )
             .toolbar(.hidden, for: .navigationBar)
@@ -185,7 +187,8 @@ struct ContentView: View {
         .onChange(of: showConnections) { _, _ in
             hasCodespacesCredential = OAuthSessionStore.hasCredential(for: .codespaces)
         }
-        .onChange(of: showSettings) { _, _ in
+        .onChange(of: showSettings) { _, presented in
+            if !presented { library = WorkspaceLibrary.load() }
             hasCodespacesCredential = OAuthSessionStore.hasCredential(for: .codespaces)
         }
         .onChange(of: navigationPath) { _, _ in
@@ -203,36 +206,54 @@ struct ContentView: View {
 
     private var shareInbox: some View {
         NavigationStack {
-            List(shareInboxItems) { item in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.fileName)
-                        .font(.headline)
-                    let destinations = workspaces.filter { $0.rootURL != nil }
-                    if destinations.isEmpty {
-                        Text("Open a folder or connect a workspace to import this file.")
-                            .font(.footnote)
-                            .foregroundStyle(IDETheme.secondary)
-                    } else {
-                        Menu("Import into workspace", systemImage: "square.and.arrow.down") {
-                            ForEach(destinations) { workspace in
-                                Button(workspace.name) { importSharedFile(item, into: workspace) }
-                            }
-                        }
-                        .frame(minHeight: IDETheme.minimumHitTarget)
+            List {
+                if let inboxReadError {
+                    Section {
+                        Text(inboxReadError).foregroundStyle(IDETheme.coral)
+                        Button("Retry loading shared files", action: refreshShareInbox)
+                            .frame(minHeight: IDETheme.minimumHitTarget)
                     }
+                    .listRowBackground(IDETheme.chassis)
                 }
-                .listRowBackground(IDETheme.chassis)
-                .listRowSeparatorTint(IDETheme.border)
-                .swipeActions {
-                    Button("Discard", systemImage: "trash", role: .destructive) {
-                        discardSharedFile(item)
+                let destinations = workspaces.filter { $0.rootURL != nil }
+                ForEach(shareInboxItems) { entry in
+                    VStack(alignment: .leading, spacing: IDETheme.minimumGap) {
+                        switch entry {
+                        case .file(let item):
+                            Text(item.fileName).font(.headline)
+                            if destinations.isEmpty {
+                                Text("Open a folder or connect a workspace to import this file.")
+                                    .font(.footnote)
+                                    .foregroundStyle(IDETheme.secondary)
+                            } else {
+                                Menu("Import into workspace", systemImage: "square.and.arrow.down") {
+                                    ForEach(destinations) { workspace in
+                                        Button(workspace.name) { importSharedFile(item, into: workspace) }
+                                    }
+                                }
+                                .accessibilityLabel("Import \(item.fileName) into workspace")
+                                .frame(minHeight: IDETheme.minimumHitTarget)
+                            }
+                        case .unreadable(_, let reason):
+                            Label("Couldn’t read this shared file", systemImage: "exclamationmark.triangle")
+                                .font(.headline)
+                            Text(reason).font(.footnote).foregroundStyle(IDETheme.secondary)
+                            Button("Retry", action: refreshShareInbox)
+                                .frame(minHeight: IDETheme.minimumHitTarget)
+                        }
+                        Button("Discard inbox copy", role: .destructive) { pendingDiscard = entry }
+                            .frame(minHeight: IDETheme.minimumHitTarget)
                     }
+                    .buttonStyle(.borderless)
+                    .listRowBackground(IDETheme.chassis)
+                    .listRowSeparatorTint(IDETheme.border)
                 }
             }
+            .refreshable { refreshShareInbox() }
             .scrollContentBackground(.hidden)
             .background(IDETheme.canvas)
             .overlay {
-                if shareInboxItems.isEmpty {
+                if shareInboxItems.isEmpty && inboxReadError == nil {
                     PocketEmptyStateCard(
                         title: "No shared files",
                         systemImage: "tray",
@@ -245,6 +266,18 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .pocketNavigationChrome()
             .toolbar { Button("Done") { showShareInbox = false } }
+        }
+        .confirmationDialog("Discard this inbox copy?", isPresented: Binding(
+            get: { pendingDiscard != nil }, set: { if !$0 { pendingDiscard = nil } }
+        ), titleVisibility: .visible, presenting: pendingDiscard) { entry in
+            Button("Discard inbox copy", role: .destructive) { discardSharedFile(entry) }
+            Button("Cancel", role: .cancel) {}
+        } message: { entry in
+            if case .file(let item) = entry {
+                Text("Only the inbox copy of \(item.fileName) will be removed.")
+            } else {
+                Text("You won’t be able to retry this unreadable file.")
+            }
         }
         .alert("Couldn't process shared file", isPresented: Binding(
             get: { shareInboxError != nil },
@@ -259,7 +292,12 @@ struct ContentView: View {
     @State private var shareInboxError: String?
 
     private func refreshShareInbox() {
-        shareInboxItems = (try? ShareInbox.items()) ?? []
+        do {
+            shareInboxItems = try ShareInbox.items()
+            inboxReadError = nil
+        } catch {
+            inboxReadError = error.localizedDescription
+        }
     }
 
     private func importSharedFile(_ item: ShareInbox.Item, into workspace: Workspace) {
@@ -271,7 +309,7 @@ struct ContentView: View {
             return
         }
         do {
-            try ShareInbox.remove(item)
+            try ShareInbox.remove(item.id)
             refreshShareInbox()
             Haptics.success()
         } catch {
@@ -279,9 +317,9 @@ struct ContentView: View {
         }
     }
 
-    private func discardSharedFile(_ item: ShareInbox.Item) {
+    private func discardSharedFile(_ entry: ShareInbox.Entry) {
         do {
-            try ShareInbox.remove(item)
+            try ShareInbox.remove(entry.id)
             refreshShareInbox()
         } catch {
             shareInboxError = error.localizedDescription

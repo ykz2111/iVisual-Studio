@@ -1,0 +1,192 @@
+{
+  "name": "iVisualStudio screen mockups",
+  "designPlan": "docs/DESIGN-PLAN.md",
+  "designSystem": "DESIGN.md",
+  "tokens": [
+    "brand/tokens.css",
+    "brand/design-tokens.json"
+  ],
+  "count": 16,
+  "dimensions": [
+    402,
+    874
+  ],
+  "items": [
+    {
+      "file": "brand/screens/S1-workspaces.svg",
+      "id": "S1",
+      "name": "Workspaces",
+      "phase": 1,
+      "state": "list + remote-broken row",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S2-connect.svg",
+      "id": "S2",
+      "name": "Connect",
+      "phase": 3,
+      "state": "device flow + ssh host-key verify",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S3-editor.svg",
+      "id": "S3",
+      "name": "Editor",
+      "phase": 2,
+      "state": "editing + dirty + key row",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S4-thumb-bar.svg",
+      "id": "S4",
+      "name": "Thumb bar",
+      "phase": 2,
+      "state": "key row + mode ring states",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S5-quick-open.svg",
+      "id": "S5",
+      "name": "Quick Open",
+      "phase": 1,
+      "state": "typing + results",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S6-find-replace.svg",
+      "id": "S6",
+      "name": "Find & Replace",
+      "phase": 2,
+      "state": "replace preview",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S7-command-palette.svg",
+      "id": "S7",
+      "name": "Command Palette",
+      "phase": 2,
+      "state": "recents-first",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S8-terminal.svg",
+      "id": "S8",
+      "name": "Terminal",
+      "phase": 4,
+      "state": "running task",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S9-git-diff.svg",
+      "id": "S9",
+      "name": "Git / Diff",
+      "phase": 3,
+      "state": "selected files + diff + commit",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S10-ports-tasks.svg",
+      "id": "S10",
+      "name": "Ports & Tasks",
+      "phase": 4,
+      "state": "port forwarded + task running",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S11-diagnostics.svg",
+      "id": "S11",
+      "name": "Diagnostics",
+      "phase": 5,
+      "state": "error + fix sheet",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S12-lpbot.svg",
+      "id": "S12",
+      "name": "lpBOT",
+      "phase": 5,
+      "state": "proposal + apply/replace/discard",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S13-settings.svg",
+      "id": "S13",
+      "name": "Settings",
+      "phase": 3,
+      "state": "grouped settings",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S14-fallback-webview.svg",
+      "id": "S14",
+      "name": "Fallback WebView",
+      "phase": 3,
+      "state": "loading web fallback",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S15-onboarding.svg",
+      "id": "S15",
+      "name": "Onboarding",
+      "phase": 3,
+      "state": "first connect",
+      "dimensions": [
+        402,
+        874
+      ]
+    },
+    {
+      "file": "brand/screens/S16-system-states.svg",
+      "id": "S16",
+      "name": "System states",
+      "phase": 1,
+      "state": "reconnecting banner",
+      "dimensions": [
+        402,
+        874
+      ]
+    }
+  ]
+}

@@ -15,11 +15,10 @@ name: iOS native
 # The harness is the gate that must stay green. The app job is the one that
 # catches a broken screen.
 #
-# NOTE: the app job cannot be executed on this machine (Xcode Command Line Tools
-# only; xcodebuild refuses without a full Xcode install). Its Xcode selection
-# and SPM paths are written to be as correct as possible from the project files
-# and runner documentation, but a real macos-latest CI run is still required to
-# confirm runner Xcode version, package resolution, and the device build.
+# NOTE: both jobs run on macos-latest runners with a full Xcode install; the
+# app job compiles for a generic iOS device and has passed there. The comment
+# this replaced said the app job could not run on the author's machine (Command
+# Line Tools only), which is true of that machine and not of CI.
 
 on:
   push:

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Empty state mark">
+  <title>Empty state mark</title><desc>Muted micro mark for empty states.</desc>
+  
+  <rect x="8" y="8" width="48" height="48" rx="14" fill="#111926" stroke="#9BB0C5" stroke-opacity="0.18"/>
+  <path d="M24 22 V42" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="24" cy="18" r="2" fill="#14F1D9"/>
+  <path d="M32 26 L40 32 L32 38" fill="none" stroke="#9BB0C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 42 H44" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+
+</svg>

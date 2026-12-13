@@ -9,15 +9,20 @@ enum KeychainStore {
         guard let data = value.data(using: .utf8) else {
             throw KeychainError.encoding
         }
-        remove(account)
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
+            kSecAttrSynchronizable as String: false
+        ]
+        let values: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
-        query[kSecAttrSynchronizable as String] = false
+        let update = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+        if update == errSecSuccess { return }
+        guard update == errSecItemNotFound else { throw KeychainError.status(update) }
+        query.merge(values) { _, value in value }
         let status = SecItemAdd(query as CFDictionary, nil)
         guard status == errSecSuccess else {
             throw KeychainError.status(status)
@@ -39,12 +44,19 @@ enum KeychainStore {
     }
 
     static func remove(_ account: String) {
+        try? removeChecked(account)
+    }
+
+    static func removeChecked(_ account: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account
         ]
-        SecItemDelete(query as CFDictionary)
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.status(status)
+        }
     }
 
     static func removeAll() throws {

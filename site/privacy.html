@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — iVisualStudio</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172e42; background: #fff; }
+    main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 28px 0 8px; }
+    p, li { color: #2b3f50; }
+    a { color: #304dc4; }
+    .draft { font-size: 13px; color: #536879; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy</h1>
+    <p class="draft">iVisualStudio for iPhone and iPad. Draft for owner review before App Store submission.</p>
+
+    <h2>What stays on your device</h2>
+    <p>Workspace files you import, clone or mirror, the list of your workspaces, app settings, and the SSH host keys you have verified are stored on the device. Sign-in tokens for GitHub, GitLab and Codespaces, the SSH credentials you enter, and the optional lpBOT model key are stored in the iOS Keychain.</p>
+
+    <h2>What is sent, and where</h2>
+    <ul>
+      <li>GitHub (github.com and api.github.com) when you sign in, list repositories or Codespaces, or pull, commit or push.</li>
+      <li>GitLab.com when you sign in with GitLab or open a GitLab Web IDE link.</li>
+      <li>The SSH hosts you configure, for file mirroring, the terminal and tasks.</li>
+      <li>The Codespace Web IDE and other web links you open, in the app's own browser session.</li>
+    </ul>
+    <p>The AI assist feature (lpBOT) is not part of this release, so no code is sent to a model endpoint.</p>
+    <p>The app does not track you, uses no advertising or analytics SDK, and declares no collected data types.</p>
+
+    <h2>Erasing data</h2>
+    <p>Settings, Erase stored credentials, removes the stored sign-in tokens, SSH host trust, the optional model key and the in-app browser sessions from this device, and closes active SSH sessions. Workspace files stay on the device. Erasing does not revoke access on GitHub or GitLab: revoke the app at github.com/settings/applications or gitlab.com/-/user_settings/applications.</p>
+
+    <h2>Questions</h2>
+    <p>Open an issue at <a href="https://github.com/ykz2111/iVisual-Studio/issues">github.com/ykz2111/iVisual-Studio</a>.</p>
+  </main>
+</body>
+</html>

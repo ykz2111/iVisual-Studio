@@ -17,6 +17,8 @@ struct SettingsScreen: View {
     @State private var assistKey = KeychainStore.read(KeychainStore.assistKeyAccount) ?? ""
     @State private var credentialError: String?
     @State private var isErasingCredentials = false
+    @State private var confirmErase = false
+    @State private var didEraseCredentials = false
 
     var body: some View {
         Form {
@@ -136,14 +138,27 @@ struct SettingsScreen: View {
 
             Section {
                 Button(role: .destructive) {
-                    isErasingCredentials = true
-                    Task { await eraseCredentials() }
+                    confirmErase = true
                 } label: {
-                    Text("Erase stored credentials")
+                    Text(isErasingCredentials ? "Erasing credentials…" : "Erase stored credentials")
                         .frame(minHeight: IDETheme.recommendedHitTarget)
                 }
                 .disabled(isErasingCredentials)
                 .listRowBackground(IDETheme.chassis)
+                .confirmationDialog("Erase stored credentials on this device?", isPresented: $confirmErase, titleVisibility: .visible) {
+                    Button("Erase stored credentials", role: .destructive) {
+                        isErasingCredentials = true
+                        Task { await eraseCredentials() }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("You’ll be signed out of providers and web sessions. SSH connections will close and saved host trust will be removed. Your workspace files will stay on this device.")
+                }
+                if didEraseCredentials {
+                    Label("Credentials erased. Workspace files were kept.", systemImage: "checkmark.circle")
+                        .foregroundStyle(IDETheme.secondary)
+                        .listRowBackground(IDETheme.chassis)
+                }
             } header: {
                 Text("CREDENTIALS")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
@@ -163,6 +178,7 @@ struct SettingsScreen: View {
                     .listRowBackground(IDETheme.chassis)
                 LabeledContent("Fonts", value: "System mono")
                     .listRowBackground(IDETheme.chassis)
+                #if DEBUG
                 NavigationLink {
                     ArchitectureReviewView()
                 } label: {
@@ -171,6 +187,14 @@ struct SettingsScreen: View {
                 }
                 .listRowBackground(IDETheme.chassis)
 
+                #endif
+                Link(destination: URL(string: "https://ykz2111.github.io/iVisualStudio/privacy.html")!) {
+                    Label("Privacy policy", systemImage: "hand.raised")
+                        .frame(minHeight: IDETheme.minimumHitTarget)
+                }
+                .listRowBackground(IDETheme.chassis)
+
+                #if DEBUG
                 NavigationLink {
                     NextStepsView()
                 } label: {
@@ -178,6 +202,7 @@ struct SettingsScreen: View {
                         .frame(minHeight: IDETheme.minimumHitTarget)
                 }
                 .listRowBackground(IDETheme.chassis)
+                #endif
             }
             .font(.system(size: 13, design: .monospaced))
             .listRowSeparatorTint(IDETheme.border)
@@ -187,7 +212,8 @@ struct SettingsScreen: View {
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .pocketNavigationChrome()
-        .alert("Couldn't erase credentials", isPresented: Binding(
+        .interactiveDismissDisabled(isErasingCredentials)
+        .alert("Some credentials couldn’t be erased", isPresented: Binding(
             get: { credentialError != nil },
             set: { if !$0 { credentialError = nil } }
         )) {
@@ -199,33 +225,35 @@ struct SettingsScreen: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Done") { dismiss() }
                     .frame(minHeight: IDETheme.minimumHitTarget)
+                    .disabled(isErasingCredentials)
             }
         }
     }
 
     private var advancedFooter: String {
-        let base = "The native editor is what makes this app shippable (guideline 4.2). The webview is for a host with no native transport."
+        let base = "Show an HTTPS web workspace alongside your native workspaces. Web sign-in is separate from GitHub sign-in and Safari."
         return BetaScope.aiAndLanguageEnabled ? base + " lpBOT sends only the selection, to the endpoint you name." : base
     }
 
     private func eraseCredentials() async {
+        didEraseCredentials = false
         defer { isErasingCredentials = false }
-        do {
-            var library = WorkspaceLibrary.load()
-            library.clearLegacyHostTrust()
-            try library.persist()
-            await OAuthSessionStore.shared.signOut(.github)
-            await OAuthSessionStore.shared.signOut(.codespaces)
-            await OAuthSessionStore.shared.signOut(.gitlab)
-            try KeychainStore.removeAll()
-            await WKWebsiteDataStore.default().removeData(
-                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
-            )
-            assistKey = ""
-            await WorkspaceSync.shared.disconnectAllSSH()
-            Haptics.medium()
-        } catch {
-            credentialError = error.localizedDescription
+        let issues = await CredentialErasure.run(
+            clearSecrets: { try await OAuthSessionStore.shared.eraseCredentials() },
+            clearBrowser: {
+                await WKWebsiteDataStore.default().removeData(
+                    ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
+                )
+            },
+            disconnect: { await WorkspaceSync.shared.disconnectAllSSH() }
+        )
+        assistKey = ""
+        if issues.isEmpty {
+            didEraseCredentials = true
+            Haptics.success()
+        } else {
+            credentialError = issues.joined(separator: "\n") + "\nTry erasing again."
+            Haptics.error()
         }
     }
 }

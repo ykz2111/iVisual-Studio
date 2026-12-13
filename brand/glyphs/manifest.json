@@ -1,0 +1,246 @@
+{
+  "name": "iVisualStudio glyphs",
+  "count": 16,
+  "items": [
+    {
+      "file": "brand/glyphs/mode-files.svg",
+      "name": "mode-files",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/mode-editor.svg",
+      "name": "mode-editor",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/mode-terminal.svg",
+      "name": "mode-terminal",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/mode-git.svg",
+      "name": "mode-git",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/mode-more.svg",
+      "name": "mode-more",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/mode-run.svg",
+      "name": "mode-run",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/arrow-left.svg",
+      "name": "arrow-left",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/arrow-right.svg",
+      "name": "arrow-right",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/arrow-updown.svg",
+      "name": "arrow-updown",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/tab.svg",
+      "name": "tab",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/backspace.svg",
+      "name": "backspace",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/chevron-down.svg",
+      "name": "chevron-down",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/ellipsis.svg",
+      "name": "ellipsis",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/micro-mark.svg",
+      "name": "micro-mark",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/empty-state-mark.svg",
+      "name": "empty-state-mark",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    },
+    {
+      "file": "brand/glyphs/thumb-bar.svg",
+      "name": "thumb-bar",
+      "kind": "glyph",
+      "tokens": [
+        "#F4F9FD",
+        "#9BB0C5",
+        "#64748B",
+        "#05080E",
+        "#111926",
+        "#38BDF8",
+        "#14F1D9",
+        "#34D399"
+      ]
+    }
+  ]
+}

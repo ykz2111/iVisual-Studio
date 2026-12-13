@@ -16,7 +16,7 @@ struct CodespacesHubView: View {
         var id: String { rawValue }
     }
 
-    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = "Ov23litUTLB4dT0LQiBE"
+    @AppStorage("ide.codespaces.clientID") private var codespacesClientID = GitHubApp.oauthClientID
 
     @State private var isSignedIn = false
     @State private var login: String?
@@ -223,6 +223,10 @@ struct CodespacesHubView: View {
                     .frame(height: IDETheme.minimumHitTarget)
                     .background(IDETheme.elevated, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .foregroundStyle(IDETheme.primary)
+
+                Text("Defaults to this project's OAuth App, iVisual-Studio. Replace it only with your own OAuth App that has device flow enabled.")
+                    .font(.caption)
+                    .foregroundStyle(IDETheme.secondary)
 
                 if let deviceCode {
                     VStack(alignment: .leading, spacing: 4) {
@@ -459,6 +463,8 @@ struct CodespacesHubView: View {
                 Task { try? await OAuthWebSignIn.open(code.verificationUri) }
                 let credential = try await client.accessToken(clientID: clientID, code: code)
                 OAuthWebSignIn.cancelCurrent()
+                _ = try await client.login(token: credential.accessToken)
+                try Task.checkCancellation()
                 try await OAuthSessionStore.shared.save(credential, for: .codespaces)
                 isSignedIn = true
                 Haptics.success()
@@ -608,9 +614,14 @@ private struct NewCodespaceSheet: View {
                     repoInput = defaultRepoFullName
                     await loadMachines()
                 }
-                if OAuthSessionStore.hasCredential(for: .github),
-                   let token = try? await OAuthSessionStore.shared.token(for: .github) {
-                    repositories = (try? await GitHubClient(token: token).repositories()) ?? []
+                if OAuthSessionStore.hasCredential(for: .github) {
+                    do {
+                        let token = try await OAuthSessionStore.shared.token(for: .github)
+                        repositories = try await GitHubClient(token: token).repositories().map(\.fullName)
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        errorMessage = "Couldn’t load repositories. Enter owner/repository manually. \(error.localizedDescription)"
+                    }
                 }
             }
         }

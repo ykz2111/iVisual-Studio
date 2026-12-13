@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="874" viewBox="0 0 402 874" role="img" aria-label="S10 Ports and Tasks">
+  <title>S10 Ports and Tasks</title>
+  <desc>Ports and tasks screen with open/copy actions and running task duration.</desc>
+  <defs><clipPath id="screen"><rect x="0" y="0" width="402" height="874" rx="44"/></clipPath></defs>
+  <g clip-path="url(#screen)">
+    <rect width="402" height="874" fill="#05080E"/>
+    <g aria-label="Dynamic Island"><rect x="131" y="14" width="140" height="36" rx="18" fill="#000000"/><circle cx="151" cy="32" r="4" fill="#14F1D9"/><text x="163" y="36" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="10" font-weight="500" fill="#9BB0C5">codespace · demo</text></g>
+<text x="16" y="91" font-family="SF Pro Text,SF Pro Display,-apple-system,BlinkMacSystemFont,sans-serif" font-size="28" font-weight="700" fill="#F4F9FD">Ports &amp; Tasks</text>
+<text x="16" y="119" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9BB0C5">FORWARDED PORTS</text>
+<rect x="12" y="133" width="378" height="56" rx="12" fill="#111926"/>
+<text x="24" y="166" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#F4F9FD">3000 → localhost:3000</text>
+<rect x="262" y="143" width="52" height="36" rx="8" fill="#131E2E" stroke="#9BB0C5" stroke-opacity="0.14"/><text x="288" y="166" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#F4F9FD">Open</text>
+<rect x="322" y="143" width="52" height="36" rx="8" fill="#131E2E" stroke="#9BB0C5" stroke-opacity="0.14"/><text x="348" y="166" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#F4F9FD">Copy</text>
+<text x="16" y="219" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="500" fill="#9BB0C5">TASKS</text>
+<rect x="12" y="233" width="378" height="56" rx="12" fill="#111926"/>
+<text x="24" y="266" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#F4F9FD">swift build</text>
+<rect x="318" y="243" width="60" height="36" rx="8" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.45"/><text x="348" y="266" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="600" fill="#34D399">Run</text>
+<rect x="12" y="297" width="378" height="56" rx="12" fill="#111926"/>
+<text x="24" y="330" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="13.5" font-weight="500" fill="#F4F9FD">swift test</text>
+<text x="262" y="330" text-anchor="end" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="400" fill="#34D399">00:08</text>
+<rect x="318" y="307" width="60" height="36" rx="8" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.45"/><text x="348" y="330" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="12" font-weight="600" fill="#34D399">Run</text>
+<g aria-label="Mode ring"><rect x="0" y="776" width="402" height="64" fill="#131E2E"/><text x="40.16666666666667" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">▤</text><text x="104.50000000000001" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">⟨⟩</text><text x="168.83333333333334" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">▷_</text><text x="233.16666666666669" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#9BB0C5">⑂</text><rect x="269.33333333333337" y="784" width="56.333333333333336" height="48" rx="8" fill="#38BDF8" fill-opacity="0.12"/><line x1="277.33333333333337" y1="784" x2="317.6666666666667" y2="784" stroke="#38BDF8" stroke-width="1"/><text x="297.50000000000006" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#38BDF8">⋯</text><rect x="333.66666666666674" y="784" width="56.333333333333336" height="48" rx="8" fill="#34D399" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.35"/><text x="361.8333333333334" y="814" text-anchor="middle" font-family="SF Mono,JetBrains Mono,ui-monospace,Menlo,monospace" font-size="14" font-weight="500" fill="#34D399">▶</text></g>
+    <rect x="134" y="860" width="134" height="5" rx="2.5" fill="#F4F9FD" fill-opacity="0.28"/>
+  </g>
+  <rect x="0.5" y="0.5" width="401" height="873" rx="43.5" fill="none" stroke="#9BB0C5" stroke-opacity="0.18"/>
+</svg>
