@@ -8,12 +8,14 @@ import Foundation
 actor GitHubClient {
     static let baseURL = URL(string: "https://api.github.com")!
 
-    private let token: String
+    private let token: String?
     private let session: URLSession
 
-    init(token: String) {
+    init(token: String?, configuration: URLSessionConfiguration = .ephemeral) {
         self.token = token
-        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieStorage = nil
+        configuration.urlCredentialStorage = nil
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 120
         configuration.httpAdditionalHeaders = ["Accept": "application/vnd.github+json"]
@@ -51,7 +53,11 @@ actor GitHubClient {
         }
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        } else if method != "GET" {
+            throw GitHubError.notSignedIn
+        }
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         if let body {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -91,18 +97,54 @@ actor GitHubClient {
         return user.login
     }
 
-    func repository(owner: String, repo: String) async throws -> RepositorySummary {
-        try await decode(RepositorySummary.self, from: repositoryPath(owner: owner, repo: repo))
+    static func parseRepository(_ input: String) throws -> (owner: String, repo: String) {
+        let invalid = GitHubError.transport("Use owner/repository or an HTTPS repository URL on github.com.")
+        var slug = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if slug.hasPrefix("git@github.com:") {
+            slug.removeFirst("git@github.com:".count)
+        } else if slug.contains("://") {
+            guard let url = URLComponents(string: slug),
+                  url.scheme?.lowercased() == "https", url.host?.lowercased() == "github.com",
+                  url.port == nil, url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+                  url.percentEncodedPath.hasPrefix("/") else { throw invalid }
+            slug = String(url.percentEncodedPath.dropFirst())
+        } else if slug.hasPrefix("github.com/") {
+            slug.removeFirst("github.com/".count)
+        }
+        if slug.hasSuffix("/") { slug.removeLast() }
+        if slug.hasSuffix(".git") { slug.removeLast(4) }
+        let parts = slug.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts.allSatisfy({ part in
+            !part.isEmpty && part != "." && part != ".." && part.allSatisfy {
+                $0.isASCII && ($0.isLetter || $0.isNumber || "-_.".contains($0))
+            }
+        }) else { throw invalid }
+        return (String(parts[0]), String(parts[1]))
     }
 
-    /// Repositories the token can reach, most recently pushed first. Used by the
-    /// Connect screen so nobody has to type `owner/repository` on a phone.
-    func repositories() async throws -> [String] {
-        let list: [RepositoryName] = try await decode(
-            [RepositoryName].self,
-            from: "/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member"
-        )
-        return list.map(\.fullName)
+    func repository(owner: String, repo: String) async throws -> Repository {
+        try await decode(Repository.self, from: repositoryPath(owner: owner, repo: repo))
+    }
+
+    func repositories() async throws -> [Repository] {
+        var result: [Repository] = []
+        var seen = Set<Int64>()
+        var page = 1
+        while true {
+            try Task.checkCancellation()
+            let (data, response) = try await send(
+                "/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member&page=\(page)"
+            )
+            let batch = try JSONDecoder().decode([Repository].self, from: data)
+            let previousCount = result.count
+            for repo in batch where seen.insert(repo.id).inserted { result.append(repo) }
+            // Only use Link as a continuation signal; never send credentials to a supplied URL.
+            guard response.value(forHTTPHeaderField: "Link")?.contains("rel=\"next\"") == true else { return result }
+            guard result.count > previousCount else {
+                throw GitHubError.transport("The repository list changed while loading. Refresh and try again.")
+            }
+            page += 1
+        }
     }
 
     /// Cheapest call available: one repo lookup, used by the latency pill.
@@ -218,21 +260,21 @@ actor GitHubClient {
     private struct User: Decodable { let login: String }
     private struct SHAOnly: Decodable { let sha: String }
 
-    struct RepositorySummary: Decodable {
+    struct Repository: Identifiable, Decodable, Sendable {
+        struct Owner: Decodable, Sendable { let login: String }
+        let id: Int64
+        let owner: Owner
+        let name: String
+        let visibility: String
+        let archived: Bool
         let defaultBranch: String
-        let privateRepo: Bool
+
+        var fullName: String { "\(owner.login)/\(name)" }
+        var webURL: URL { URL(string: "https://github.com")!.appending(path: fullName) }
 
         enum CodingKeys: String, CodingKey {
+            case id, owner, name, visibility, archived
             case defaultBranch = "default_branch"
-            case privateRepo = "private"
-        }
-    }
-
-    private struct RepositoryName: Decodable {
-        let fullName: String
-
-        enum CodingKeys: String, CodingKey {
-            case fullName = "full_name"
         }
     }
 

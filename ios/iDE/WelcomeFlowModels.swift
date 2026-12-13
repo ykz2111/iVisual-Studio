@@ -20,13 +20,6 @@ enum GitProvider: String, CaseIterable, Hashable, Identifiable {
         }
     }
 
-    var requestsTitle: String {
-        switch self {
-        case .github: return "Pull requests"
-        case .gitlab: return "Merge requests"
-        }
-    }
-
     var cloudWorkspaceTitle: String {
         switch self {
         case .github: return "Codespaces"
@@ -51,41 +44,15 @@ enum GitProvider: String, CaseIterable, Hashable, Identifiable {
 
 enum CloneMode: String, CaseIterable, Hashable, Identifiable {
     case publicRepo = "Public"
-    case https = "HTTPS"
+    case github = "GitHub"
     case ssh = "SSH"
 
     var id: String { rawValue }
 }
 
-enum SSHHostTrustState: Equatable, Hashable {
-    case untrusted(fingerprint: String)
-    case trusted(fingerprint: String)
-    case changedKeyWarning(expected: String, actual: String)
-}
-
 enum WelcomeRoute: Hashable {
     case providerHub(GitProvider)
     case clone(CloneMode)
-    case authHTTPS
-    case authSSH
-    case repoManage(GitProvider)
+    case repoManage
     case codespacesHub
-}
-
-struct ManagedRepo: Identifiable, Hashable {
-    enum Visibility: String, Hashable {
-        case `public` = "Public"
-        case `private` = "Private"
-        case `internal` = "Internal"
-    }
-
-    let id: String
-    var name: String
-    var owner: String
-    var visibility: Visibility
-    var isArchived: Bool
-    var defaultBranch: String
-    var cloneURL: String
-
-    var fullName: String { "\(owner)/\(name)" }
 }

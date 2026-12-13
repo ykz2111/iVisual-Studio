@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// The 48 pt thumb-zone coding bar riding above the keyboard: a fixed cursor
-/// cluster, horizontally scrollable key pages, page toggle, undo/redo and a
-/// hide-keyboard key. Light haptic on taps, medium on undo/redo.
+/// Keep the action cluster pinned when both clusters and a key fit.
 struct ThumbBar: View {
     @ObservedObject var handle: EditorHandle
     @State private var showsSymbolsPage = false
@@ -11,12 +9,20 @@ struct ThumbBar: View {
     private static let symbolKeys = ["<", ">", "\"", "'", "`", ":", "!", "&", "|", "⇤"]
 
     var body: some View {
-        HStack(spacing: 0) {
-            cursorCluster
-            divider
-            pageScroller
-            divider
-            trailingCluster
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: IDETheme.minimumGap) {
+                cursorCluster
+                ScrollView(.horizontal, showsIndicators: false) { keyPage }
+                    .frame(minWidth: IDETheme.recommendedHitTarget)
+                trailingCluster
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: IDETheme.minimumGap) {
+                    cursorCluster
+                    trailingCluster
+                    keyPage
+                }
+            }
         }
         .frame(height: IDETheme.recommendedHitTarget)
         .frame(maxWidth: .infinity)
@@ -28,15 +34,8 @@ struct ThumbBar: View {
         }
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(IDETheme.border)
-            .frame(width: 1)
-            .padding(.vertical, 8)
-    }
-
     private var cursorCluster: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: IDETheme.minimumGap) {
             iconButton("chevron.left", label: "Move cursor left") { handle.moveCursor(.left) }
             iconButton("chevron.up", label: "Move cursor up") { handle.moveCursor(.up) }
             iconButton("chevron.down", label: "Move cursor down") { handle.moveCursor(.down) }
@@ -45,26 +44,23 @@ struct ThumbBar: View {
         .padding(.horizontal, 2)
     }
 
-    private var pageScroller: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: IDETheme.minimumGap) {
-                ForEach(showsSymbolsPage ? Self.symbolKeys : Self.codeKeys, id: \.self) { key in
-                    keyButton(key)
-                }
+    private var keyPage: some View {
+        HStack(spacing: IDETheme.minimumGap) {
+            ForEach(showsSymbolsPage ? Self.symbolKeys : Self.codeKeys, id: \.self) { key in
+                keyButton(key)
             }
-            .padding(.horizontal, 8)
         }
     }
 
     private var trailingCluster: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: IDETheme.minimumGap) {
             Button {
                 Haptics.light()
                 showsSymbolsPage.toggle()
             } label: {
                 Text(showsSymbolsPage ? "abc" : "#+")
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .frame(minWidth: IDETheme.minimumHitTarget, minHeight: IDETheme.minimumHitTarget)
+                    .frame(width: IDETheme.recommendedHitTarget, height: IDETheme.recommendedHitTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -93,7 +89,7 @@ struct ThumbBar: View {
         } label: {
             Image(systemName: systemName)
                 .font(.system(size: 15, weight: .semibold))
-                .frame(minWidth: 36, minHeight: IDETheme.minimumHitTarget)
+                .frame(width: IDETheme.recommendedHitTarget, height: IDETheme.recommendedHitTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

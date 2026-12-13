@@ -303,7 +303,7 @@ extension View {
 
     func ideCodingBarButton() -> some View {
         self
-            .frame(width: IDETheme.minimumHitTarget, height: IDETheme.minimumHitTarget)
+            .frame(width: IDETheme.recommendedHitTarget, height: IDETheme.recommendedHitTarget)
             .background(IDETheme.elevated, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)

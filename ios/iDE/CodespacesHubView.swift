@@ -463,6 +463,8 @@ struct CodespacesHubView: View {
                 Task { try? await OAuthWebSignIn.open(code.verificationUri) }
                 let credential = try await client.accessToken(clientID: clientID, code: code)
                 OAuthWebSignIn.cancelCurrent()
+                _ = try await client.login(token: credential.accessToken)
+                try Task.checkCancellation()
                 try await OAuthSessionStore.shared.save(credential, for: .codespaces)
                 isSignedIn = true
                 Haptics.success()
@@ -612,9 +614,14 @@ private struct NewCodespaceSheet: View {
                     repoInput = defaultRepoFullName
                     await loadMachines()
                 }
-                if OAuthSessionStore.hasCredential(for: .github),
-                   let token = try? await OAuthSessionStore.shared.token(for: .github) {
-                    repositories = (try? await GitHubClient(token: token).repositories()) ?? []
+                if OAuthSessionStore.hasCredential(for: .github) {
+                    do {
+                        let token = try await OAuthSessionStore.shared.token(for: .github)
+                        repositories = try await GitHubClient(token: token).repositories().map(\.fullName)
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        errorMessage = "Couldn’t load repositories. Enter owner/repository manually. \(error.localizedDescription)"
+                    }
                 }
             }
         }

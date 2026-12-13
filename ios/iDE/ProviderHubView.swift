@@ -12,9 +12,7 @@ struct ProviderHubView: View {
 
     @State private var isSignedIn = false
     @State private var username: String?
-    @State private var repoCount: Int?
     @State private var recentWorkspaces: [Workspace] = []
-    @State private var statusMessage: String?
     @State private var errorMessage: String?
     @State private var deviceCode: CodespacesClient.DeviceCode?
     @State private var signInTask: Task<Void, Never>?
@@ -49,7 +47,6 @@ struct ProviderHubView: View {
                                     await OAuthSessionStore.shared.signOut(provider.oauthProvider)
                                     isSignedIn = false
                                     username = nil
-                                    repoCount = nil
                                 }
                             }
                             .font(.caption.weight(.semibold))
@@ -95,29 +92,22 @@ struct ProviderHubView: View {
                 }
 
                 Section("Open from \(provider.displayName)") {
-                    destinationRow(
-                        title: provider.reposTitle,
-                        subtitle: "Browse, create, and manage \(provider.reposTitle.lowercased())",
-                        systemImage: "folder.fill",
-                        badgeCount: repoCount
-                    ) {
-                        path.append(.repoManage(provider))
-                    }
-
-                    destinationRow(
-                        title: "Issues",
-                        subtitle: "Assigned to you",
-                        systemImage: "exclamationmark.circle.fill"
-                    ) {
-                        statusMessage = "\(provider.displayName) Issues view is queued for the next milestone."
-                    }
-
-                    destinationRow(
-                        title: provider.requestsTitle,
-                        subtitle: "Review and merge",
-                        systemImage: "arrow.triangle.pull"
-                    ) {
-                        statusMessage = "\(provider.displayName) \(provider.requestsTitle) view is queued for the next milestone."
+                    if provider == .github {
+                        destinationRow(
+                            title: provider.reposTitle,
+                            subtitle: "Browse repositories and open a branch in the editor",
+                            systemImage: "folder.fill"
+                        ) {
+                            path.append(.repoManage)
+                        }
+                        Link(destination: URL(string: "https://github.com/issues")!) {
+                            Label("Issues on GitHub", systemImage: "arrow.up.right.square")
+                                .frame(minHeight: IDETheme.minimumHitTarget)
+                        }
+                        Link(destination: URL(string: "https://github.com/pulls")!) {
+                            Label("Pull requests on GitHub", systemImage: "arrow.up.right.square")
+                                .frame(minHeight: IDETheme.minimumHitTarget)
+                        }
                     }
 
                     destinationRow(
@@ -174,20 +164,12 @@ struct ProviderHubView: View {
                     }
                 }
 
-                if let statusMessage {
-                    Section {
-                        Text(statusMessage)
-                            .font(.footnote)
-                            .foregroundStyle(IDETheme.secondary)
-                            .listRowBackground(IDETheme.elevated)
-                    }
-                }
             }
             .scrollContentBackground(.hidden)
 
             VStack {
                 Button {
-                    path.append(.clone(.https))
+                    path.append(.clone(isSignedIn ? .github : .publicRepo))
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.down.doc")
@@ -225,7 +207,7 @@ struct ProviderHubView: View {
     private func refreshAccount() async {
         let library = WorkspaceLibrary.load()
         recentWorkspaces = library.workspaces().filter { workspace in
-            provider == .github ? workspace.isGitHub : false
+            provider == .github && workspace.isGitHub && !library.isArchived(id: workspace.id)
         }
 
         isSignedIn = OAuthSessionStore.hasCredential(for: provider.oauthProvider)
@@ -236,7 +218,6 @@ struct ProviderHubView: View {
             case .github:
                 let client = GitHubClient(token: token)
                 username = try await client.currentUser()
-                repoCount = (try? await client.repositories())?.count
             case .gitlab:
                 username = try await GitLabOAuthClient().currentUser(token: token)
             }
@@ -247,7 +228,6 @@ struct ProviderHubView: View {
 
     private func startSignIn() {
         errorMessage = nil
-        statusMessage = nil
         switch provider {
         case .github:
             let clientID = codespacesClientID.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -275,7 +255,6 @@ struct ProviderHubView: View {
                     try await OAuthSessionStore.shared.save(credential, for: .github)
                     username = login
                     isSignedIn = true
-                    repoCount = (try? await GitHubClient(token: credential.accessToken).repositories())?.count
                     Haptics.success()
                 } catch is CancellationError {
                     return
@@ -330,7 +309,6 @@ struct ProviderHubView: View {
         title: String,
         subtitle: String,
         systemImage: String,
-        badgeCount: Int? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -348,14 +326,6 @@ struct ProviderHubView: View {
                         .foregroundStyle(IDETheme.secondary)
                 }
                 Spacer()
-                if let badgeCount {
-                    Text("\(badgeCount)")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(IDETheme.elevated, in: Capsule())
-                        .foregroundStyle(IDETheme.primary)
-                }
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(IDETheme.muted)

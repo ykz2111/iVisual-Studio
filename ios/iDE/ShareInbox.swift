@@ -13,6 +13,18 @@ enum ShareInbox {
         fileprivate let contents: Data
     }
 
+    enum Entry: Identifiable {
+        case file(Item)
+        case unreadable(UUID, String)
+
+        var id: UUID {
+            switch self {
+            case .file(let item): return item.id
+            case .unreadable(let id, _): return id
+            }
+        }
+    }
+
     enum Failure: LocalizedError {
         case unavailable
         case notFile
@@ -64,13 +76,26 @@ enum ShareInbox {
         try JSONEncoder().encode(item).write(to: file, options: .atomic)
     }
 
-    static func items() throws -> [Item] {
-        let directory = try inboxDirectory()
-        guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
-        return try itemURLs(in: directory).map { file in
-            let item = try JSONDecoder().decode(Item.self, from: Data(contentsOf: file))
-            guard itemURL(item.id, in: directory) == file else { throw Failure.notFile }
-            return item
+    static func items(in directory: URL? = nil) throws -> [Entry] {
+        let directory = try directory ?? inboxDirectory()
+        let files: [URL]
+        do {
+            files = try itemURLs(in: directory)
+        } catch CocoaError.fileReadNoSuchFile {
+            return []
+        }
+        return files.compactMap { file in
+            guard let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent) else { return nil }
+            do {
+                let item = try JSONDecoder().decode(Item.self, from: Data(contentsOf: file))
+                guard item.id == id else { throw Failure.notFile }
+                try validateName(item.fileName)
+                try validateContents(item.contents)
+                return .file(item)
+            } catch {
+                // Use the entry's own filename, never a possibly damaged payload's ID, for discard.
+                return .unreadable(id, error.localizedDescription)
+            }
         }
     }
 
@@ -91,9 +116,8 @@ enum ShareInbox {
         return target
     }
 
-    static func remove(_ item: Item) throws {
-        let directory = try inboxDirectory()
-        try FileManager.default.removeItem(at: itemURL(item.id, in: directory))
+    static func remove(_ id: UUID, in directory: URL? = nil) throws {
+        try FileManager.default.removeItem(at: itemURL(id, in: directory ?? inboxDirectory()))
     }
 
     private static func inboxDirectory() throws -> URL {

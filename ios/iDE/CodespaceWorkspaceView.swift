@@ -1146,13 +1146,7 @@ struct CodespaceWorkspaceView: View {
                     && (branch == nil || gh.branch == branch)
                     && ws.rootURL.map { FileManager.default.fileExists(atPath: $0.path) } == true
             }
-            let repoMatch = all.first { ws in
-                guard let gh = ws.github, !library.isArchived(id: ws.id) else { return false }
-                return gh.owner.caseInsensitiveCompare(target.owner) == .orderedSame
-                    && gh.repo.caseInsensitiveCompare(target.repo) == .orderedSame
-                    && ws.rootURL.map { FileManager.default.fileExists(atPath: $0.path) } == true
-            }
-            workspace = exact ?? repoMatch
+            workspace = exact
 
             matchingSSHWorkspace = all.first { ws in
                 guard ws.isSSH, !library.isArchived(id: ws.id) else { return false }
@@ -1307,21 +1301,8 @@ struct CodespaceWorkspaceView: View {
                 Haptics.success()
             } else {
                 let branch = codespace.branchName ?? ""
-                let (binding, name) = try await WorkspaceSync.shared.cloneGitHub(
-                    owner: target.owner,
-                    repo: target.repo,
-                    branch: branch
-                )
-                let id = "github:\(target.owner)/\(target.repo)@\(binding.branch)"
-                var library = WorkspaceLibrary.load()
-                library.restoreRemote(id: id)
-                library.storeGithub(id: id, name: name, binding: binding)
-                library.save()
-                let created = Workspace(
-                    id: id,
-                    name: name,
-                    rootURL: WorkspaceStorage.workspaceDirectory(for: id),
-                    github: binding
+                let created = try await WorkspaceSync.shared.cloneGitHub(
+                    owner: target.owner, repo: target.repo, branch: branch
                 )
                 workspace = created
                 devcontainer = CodespaceDevcontainerSummary.load(from: created)
@@ -1360,6 +1341,8 @@ struct CodespaceWorkspaceView: View {
                 Task { try? await OAuthWebSignIn.open(code.verificationUri) }
                 let credential = try await client.accessToken(clientID: clientID, code: code)
                 OAuthWebSignIn.cancelCurrent()
+                _ = try await client.login(token: credential.accessToken)
+                try Task.checkCancellation()
                 try await OAuthSessionStore.shared.save(credential, for: .github)
                 await mirrorOrPullRepository()
             } catch is CancellationError {
@@ -1406,11 +1389,12 @@ struct CodespaceWorkspaceView: View {
         editorLoadError = nil
         do {
             let current = try file.readText()
-            let draft = restoreDraft ? readDraft(for: file) : nil
-            if !restoreDraft { removeDraft(for: file) }
+            let draft = restoreDraft ? file.readDraft() : nil
+            if !restoreDraft { file.removeDraft() }
             editorText = draft?.text ?? current
             lastSavedText = current
-            baseDigest = draft?.baseDigest ?? WorkspaceStorage.digest(current)
+            baseDigest = draft.flatMap { $0.text.utf16.elementsEqual(current.utf16) ? nil : $0.baseDigest }
+                ?? WorkspaceStorage.digest(current)
             editorLoaded = true
             saveError = nil
             saveState = editorText.utf16.elementsEqual(current.utf16) ? .saved : .unsaved
@@ -1450,20 +1434,11 @@ struct CodespaceWorkspaceView: View {
               !editorText.utf16.elementsEqual(lastSavedText.utf16) else { return true }
         saveState = .saving
         do {
-            if WorkspaceStorage.digest(try file.readText()) != baseDigest {
-                saveState = .failed
-                let recovery = rememberDraft(for: file)
-                    ? "Your draft was saved separately."
-                    : "Your draft is still open in this editor."
-                saveError = "This file changed outside the editor. \(recovery)"
-                return false
-            }
-            try file.writeText(editorText)
+            try file.writeText(editorText, matching: baseDigest)
             lastSavedText = editorText
             baseDigest = WorkspaceStorage.digest(editorText)
             saveState = .saved
             saveError = nil
-            removeDraft(for: file)
             Task { await refreshPendingGitCount() }
             return true
         } catch {
@@ -1476,38 +1451,13 @@ struct CodespaceWorkspaceView: View {
         }
     }
 
-    private struct Draft: Codable {
-        let baseDigest: String
-        let text: String
-    }
-
-    private func draftURL(for file: CodeFile) -> URL? {
-        guard !file.workspace.isSample else { return nil }
-        return WorkspaceStorage.root
-            .appendingPathComponent("EditorDrafts", isDirectory: true)
-            .appendingPathComponent(WorkspaceStorage.digest(file.id) + ".json")
-    }
-
-    private func readDraft(for file: CodeFile) -> Draft? {
-        guard let url = draftURL(for: file), let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(Draft.self, from: data)
-    }
-
     @discardableResult
     private func rememberDraft(for file: CodeFile? = nil) -> Bool {
-        guard let target = file ?? activeFile, let url = draftURL(for: target) else { return false }
-        do {
-            try WorkspaceStorage.ensureDirectory(url.deletingLastPathComponent())
-            let data = try JSONEncoder().encode(Draft(baseDigest: baseDigest, text: editorText))
-            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            return true
-        } catch {
-            return false
-        }
+        guard let target = file ?? activeFile else { return false }
+        return (try? target.saveDraft(editorText, baseDigest: baseDigest)) != nil
     }
 
     private func removeDraft(for file: CodeFile? = nil) {
-        guard let target = file ?? activeFile, let url = draftURL(for: target) else { return }
-        try? FileManager.default.removeItem(at: url)
+        (file ?? activeFile)?.removeDraft()
     }
 }
