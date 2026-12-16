@@ -471,7 +471,7 @@ struct ConnectScreen: View {
         }
 
         do {
-            let parsed = try Self.parseRepository(input)
+            let parsed = try GitHubClient.parseRepository(input)
             guard let url = WebIDEURLBuilder.codespaces(
                 owner: parsed.owner,
                 repo: parsed.repo,

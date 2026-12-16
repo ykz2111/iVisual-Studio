@@ -89,8 +89,8 @@ extension IDEPalette {
     static let oled = brand(blackCanvas: true)
 
     private static func brand(blackCanvas: Bool) -> IDEPalette {
-        func accent(_ rgb: UInt32) -> IDESemanticColor {
-            inkPair(rgb, light: rgb, shade: 0.56)
+        func accent(_ rgb: UInt32, darkLift: Double = 0) -> IDESemanticColor {
+            inkPair(rgb, light: rgb, lift: darkLift, shade: 0.56)
         }
         return IDEPalette(
             editorSurface: semantic(0x000000, light: 0xFFFFFF, system: .background),
@@ -106,7 +106,8 @@ extension IDEPalette {
             vscode: accent(0x007ACC),
             cyan: accent(0x14F1D9),
             emerald: accent(0x34D399),
-            violet: accent(0xA855F7),
+            // Keep keyword text above 4.5:1 on the active line's azure wash.
+            violet: accent(0xA855F7, darkLift: 0.02),
             amber: accent(0xFBBF24),
             coral: accent(0xFC6D26)
         )
@@ -234,7 +235,8 @@ enum IDETheme {
 
     // Track palette reads in SwiftUI bodies without resetting the navigation
     // stack, dismissing Settings, or replacing a live editor on another iPad window.
-    @Observable private final class Selection {
+    // The conformance synthesized by @Observable must name this type at file scope.
+    @Observable fileprivate final class Selection {
         var palette = IDESettings.theme.palette
     }
 
